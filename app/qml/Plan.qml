@@ -44,6 +44,23 @@ QtObject {
     // id → install it
     property var installChoices: ({})
 
+    // Streaming services from the profile, each a tile opening its website full screen in a browser:
+    // [{ id, title, on }], on when its tile is there now
+    property var streamingServices: []
+    // id → have a tile
+    property var streamingChoices: ({})
+    // The profile's TV app entry for the browser the services open in, or null
+    readonly property var streamingBrowser: {
+        const install = System.profile.streamingBrowser?.install;
+        return tvAppInstalls.find(app => app.id === install) ?? null;
+    }
+    // Whether the TV apps and streaming tiles switched on go on the home screen's Favorites row
+    property bool addToFavorites: true
+
+    // Whether tiles can be added: the browser is there, or can be installed
+    readonly property bool streamingPossible: streamingBrowser !== null
+        && (streamingBrowser.installed || (System.helperAvailable && streamingBrowser.available))
+
     // What the computer has now, filled in by load()
     // [{ id, title, description, recommended, units: [enabled unit names] }], only services that are on
     property var services: []
@@ -97,6 +114,16 @@ QtObject {
 
         loadTvAppInstalls();
 
+        const tiles = System.streamingTiles();
+        streamingServices = (System.profile.streamingServices ?? []).map(service => ({
+            id: service.id, title: service.title, on: tiles.includes(service.id)
+        }));
+        const streaming = {};
+        for (const service of streamingServices) {
+            streaming[service.id] = service.on;
+        }
+        streamingChoices = streaming;
+
         laptopScreenWithTv = System.readConfig("bigscreencleanrc", ["Displays"], "LaptopScreenWithTv", false);
 
         fileIndexingOn = System.readConfig("baloofilerc", ["Basic Settings"], "Indexing-Enabled", true);
@@ -122,8 +149,8 @@ QtObject {
     // Which of the profile's TV apps are installed, and which the software sources have
     function loadTvAppInstalls(): void {
         const entries = (System.profile.tvAppInstalls ?? []).map(entry => ({
-            id: entry.id, title: entry.title, description: entry.description, icon: entry.icon ?? "",
-            kind: entry.kind, recommended: entry.recommended === true,
+            id: entry.id, title: entry.title, description: entry.description, icon: entry.icon ?? "", desktopId: entry.desktopId ?? "",
+            kind: entry.kind, recommended: entry.recommended === true, hidden: entry.hidden === true,
             installed: false, available: entry.kind === "flatpak"
         }));
         const finish = () => {
@@ -170,7 +197,48 @@ QtObject {
     }
 
     function appsToInstall(): var {
-        return tvAppInstalls.filter(app => installChoices[app.id] && !app.installed && app.available);
+        // The browser comes along when a streaming service needs it
+        const browserNeeded = streamingBrowser !== null && streamingToAdd().length > 0;
+        return tvAppInstalls.filter(app => (installChoices[app.id] || (browserNeeded && app === streamingBrowser))
+                                           && !app.installed && app.available);
+    }
+
+    function setStreaming(id: string, on: bool): void {
+        const choices = Object.assign({}, streamingChoices);
+        choices[id] = on;
+        streamingChoices = choices;
+    }
+
+    function streamingToAdd(): var {
+        return streamingServices.filter(service => streamingChoices[service.id] && !service.on);
+    }
+
+    // What goes on the Favorites row: the TV apps switched on (installed or to install), then the streaming tiles
+    function favoritesToAdd(): var {
+        if (!addToFavorites) {
+            return [];
+        }
+        const apps = tvAppInstalls.filter(app => !app.hidden && app.desktopId.length > 0 && app.available
+                                                 && (app.installed || installChoices[app.id]))
+                                  .map(app => app.desktopId);
+        const tiles = streamingServices.filter(service => streamingChoices[service.id])
+                                       .map(service => "io.github.plankstream.BigscreenClean.stream-" + service.id);
+        const there = System.favorites();
+        return apps.concat(tiles).filter(id => !there.includes(id));
+    }
+
+    // Adds to the Favorites row, keeping what was added in the record for Undo
+    function __addFavorites(ids: var): void {
+        const added = System.addFavorites(ids);
+        if (added.length > 0) {
+            const after = JSON.parse(JSON.stringify(record));
+            after.favorites = [...new Set((after.favorites ?? []).concat(added))];
+            __saveRecord(after);
+        }
+    }
+
+    function streamingToRemove(): var {
+        return streamingServices.filter(service => !streamingChoices[service.id] && service.on);
     }
 
     function __done(then: var): void {
@@ -250,6 +318,17 @@ QtObject {
         if (installing.length > 0) {
             lines.push(i18np("Install %2 (this can take several minutes).", "Install %1 apps: %2 (this can take several minutes).",
                              installing.length, installing.map(app => app.title).join(", ")));
+        }
+        const adding = streamingToAdd();
+        if (adding.length > 0) {
+            lines.push(i18n("Add tiles for %1. They open in Google Chrome.", adding.map(service => service.title).join(", ")));
+        }
+        const removing = streamingToRemove();
+        if (removing.length > 0) {
+            lines.push(i18n("Remove the tiles for %1.", removing.map(service => service.title).join(", ")));
+        }
+        if (favoritesToAdd().length > 0) {
+            lines.push(i18n("Put these apps on the home screen's Favorites row. They show there the next time you log in."));
         }
         if (uninstallHidden && hiddenApps().length > 0) lines.push(i18n("Uninstall the hidden apps' packages (you'll see the list first)."));
         return lines;
@@ -374,6 +453,22 @@ QtObject {
             System.writeConfig(change.file, change.groups, change.key, change.value);
         }
 
+        // Tiles added here are taken away again by Undo
+        const tiles = new Set(next.streamingTiles ?? []);
+        for (const service of streamingToAdd()) {
+            if (System.setStreamingTile(service.id, true)) tiles.add(service.id);
+        }
+        for (const service of streamingToRemove()) {
+            if (System.setStreamingTile(service.id, false)) tiles.delete(service.id);
+        }
+        next.streamingTiles = [...tiles];
+        // Tiles taken away leave the Favorites row too
+        const removedTiles = streamingToRemove().map(service => "io.github.plankstream.BigscreenClean.stream-" + service.id);
+        if (removedTiles.length > 0) {
+            System.removeFavorites(removedTiles);
+            next.favorites = (next.favorites ?? []).filter(id => !removedTiles.includes(id));
+        }
+
         if (fileIndexingOff && fileIndexingOn) {
             if (next.fileIndexing === null) next.fileIndexing = true;
             System.run("balooctl6", ["disable"], () => {});
@@ -382,6 +477,9 @@ QtObject {
         System.reloadPowerSettings();
         if (hasLid) System.startDisplayWatcher();
         __saveRecord(next);
+        // Apps there now go on the Favorites row at once; ones being installed once they are (missing ones are skipped)
+        const favorites = favoritesToAdd();
+        __addFavorites(favorites);
 
         const actions = systemActions();
         if (actions.length === 0) {
@@ -404,6 +502,7 @@ QtObject {
             after.autologin = after.autologin || root.autologin;
             after.installedApps = [...new Set((after.installedApps ?? []).concat(root.appsToInstall().map(app => app.id)))];
             root.__saveRecord(after);
+            root.__addFavorites(favorites);
             callback("", output);
         });
     }
@@ -452,6 +551,10 @@ QtObject {
             System.run("balooctl6", ["enable"], () => {});
         }
         System.reloadPowerSettings();
+        for (const id of record.streamingTiles ?? []) {
+            System.setStreamingTile(id, false);
+        }
+        System.removeFavorites(record.favorites ?? []);
 
         const actions = [];
         if (record.units.length > 0) actions.push("service-enable:" + record.units.join(","));

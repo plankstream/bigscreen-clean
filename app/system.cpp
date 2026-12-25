@@ -6,6 +6,8 @@
 #include <KApplicationTrader>
 #include <KConfig>
 #include <KConfigGroup>
+#include <KDesktopFile>
+#include <KLocalizedString>
 #include <KSharedConfig>
 
 #include <QCollator>
@@ -19,6 +21,8 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QProcess>
+#include <QRegularExpression>
+#include <QSaveFile>
 #include <QStandardPaths>
 
 #include <pwd.h>
@@ -250,4 +254,189 @@ void System::reloadPowerSettings()
                                                   u"org.kde.Solid.PowerManagement"_s,
                                                   u"refreshStatus"_s);
     QDBusConnection::sessionBus().asyncCall(message);
+}
+
+QString System::streamingTilePath(const QString &id) const
+{
+    static const QRegularExpression safeId(u"^[a-z0-9][a-z0-9-]*$"_s);
+    if (!safeId.match(id).hasMatch()) {
+        return {};
+    }
+    // Named under the app's own id, so the TV launcher and the Apps step count them as TV apps
+    return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/applications/io.github.plankstream.BigscreenClean.stream-"_s + id
+        + u".desktop"_s;
+}
+
+QStringList System::streamingTiles() const
+{
+    QStringList ids;
+    const QVariantList services = m_profile.value(u"streamingServices"_s).toList();
+    for (const QVariant &service : services) {
+        const QString id = service.toMap().value(u"id"_s).toString();
+        const QString path = streamingTilePath(id);
+        if (!path.isEmpty() && QFile::exists(path)) {
+            ids.append(id);
+        }
+    }
+    return ids;
+}
+
+bool System::setStreamingTile(const QString &id, bool on)
+{
+    const QString path = streamingTilePath(id);
+    QVariantMap service;
+    const QVariantList services = m_profile.value(u"streamingServices"_s).toList();
+    for (const QVariant &entry : services) {
+        if (entry.toMap().value(u"id"_s).toString() == id) {
+            service = entry.toMap();
+        }
+    }
+    if (path.isEmpty() || service.isEmpty()) {
+        return false;
+    }
+
+    bool done = true;
+    if (!on) {
+        done = !QFile::exists(path) || QFile::remove(path);
+    } else {
+        // Only what a desktop file can hold as it is: no field codes, quotes or line breaks
+        static const QRegularExpression safeTitle(u"^[\\w][\\w +.&'!-]*$"_s);
+        static const QRegularExpression safeUrl(u"^https://[A-Za-z0-9.-]+/[A-Za-z0-9./_-]*$"_s);
+        static const QRegularExpression safeApp(u"^[A-Za-z0-9][A-Za-z0-9._-]*$"_s);
+        const QString title = service.value(u"title"_s).toString();
+        const QString url = service.value(u"url"_s).toString();
+        const QString app = m_profile.value(u"streamingBrowser"_s).toMap().value(u"app"_s).toString();
+        if (!safeTitle.match(title).hasMatch() || !safeUrl.match(url).hasMatch() || !safeApp.match(app).hasMatch()) {
+            return false;
+        }
+        const QString text = u"[Desktop Entry]\n"
+                             u"Type=Application\n"
+                             u"Name=%1\n"
+                             u"Comment=%2\n"
+                             u"Exec=flatpak run %3 --app=%4 --start-fullscreen\n"
+                             u"Icon=video-television\n"
+                             u"Categories=AudioVideo;Video;Player;\n"
+                             u"X-BigscreenClean-Streaming=%5\n"_s.arg(title,
+                                                                       i18n("%1 in its own full-screen window", title),
+                                                                       app,
+                                                                       url,
+                                                                       id);
+        QDir().mkpath(QFileInfo(path).absolutePath());
+        QSaveFile file(path);
+        done = file.open(QIODevice::WriteOnly) && file.write(text.toUtf8()) >= 0 && file.commit();
+    }
+    // The launcher picks up new and removed apps once the app list is rebuilt
+    QProcess::startDetached(u"kbuildsycoca6"_s, {});
+    return done;
+}
+
+namespace
+{
+// The home screen's favorites, as it keeps them: groups "0", "1"… under [Favs] in ~/.config/bigscreen-favs,
+// each with the fields of its app list. It reads them in group order and writes them all back on a change
+const QString favoritesFile = u"bigscreen-favs"_s;
+const QStringList favoriteKeys{u"storageId"_s, u"entryPath"_s, u"desktopPath"_s, u"name"_s, u"comment"_s, u"icon"_s, u"categories"_s, u"startupNotify"_s};
+
+QList<QMap<QString, QString>> readFavorites(KConfigGroup &favs)
+{
+    QStringList groups = favs.groupList();
+    std::sort(groups.begin(), groups.end(), [](const QString &a, const QString &b) {
+        return a.toInt() < b.toInt();
+    });
+    QList<QMap<QString, QString>> list;
+    for (const QString &name : std::as_const(groups)) {
+        const KConfigGroup group = favs.group(name);
+        QMap<QString, QString> fav;
+        for (const QString &key : favoriteKeys) {
+            fav.insert(key, group.readEntry(key, QString()));
+        }
+        list.append(fav);
+    }
+    return list;
+}
+
+void writeFavorites(KConfig &config, KConfigGroup &favs, const QList<QMap<QString, QString>> &list)
+{
+    favs.deleteGroup();
+    for (int i = 0; i < list.size(); ++i) {
+        KConfigGroup group = config.group(u"Favs"_s).group(QString::number(i));
+        for (const QString &key : favoriteKeys) {
+            group.writeEntry(key, list.at(i).value(key));
+        }
+    }
+    config.sync();
+}
+}
+
+QStringList System::favorites() const
+{
+    KConfig config(favoritesFile, KConfig::SimpleConfig);
+    KConfigGroup favs = config.group(u"Favs"_s);
+    QStringList ids;
+    const auto list = readFavorites(favs);
+    for (const auto &fav : list) {
+        QString id = fav.value(u"storageId"_s);
+        if (id.endsWith(u".desktop"_s)) {
+            id.chop(8);
+        }
+        ids.append(id);
+    }
+    return ids;
+}
+
+QStringList System::addFavorites(const QStringList &desktopIds)
+{
+    static const QRegularExpression safeId(u"^[A-Za-z0-9][A-Za-z0-9._-]*$"_s);
+    KConfig config(favoritesFile, KConfig::SimpleConfig);
+    KConfigGroup favs = config.group(u"Favs"_s);
+    QList<QMap<QString, QString>> list = readFavorites(favs);
+
+    QStringList added;
+    for (const QString &id : desktopIds) {
+        if (!safeId.match(id).hasMatch()) {
+            continue;
+        }
+        const QString storageId = id + u".desktop"_s;
+        const QString path = QStandardPaths::locate(QStandardPaths::ApplicationsLocation, storageId);
+        if (path.isEmpty() || std::any_of(list.cbegin(), list.cend(), [&storageId](const auto &fav) {
+                return fav.value(u"storageId"_s) == storageId;
+            })) {
+            continue;
+        }
+        KDesktopFile file(path);
+        const KConfigGroup entry = file.desktopGroup();
+        list.append({
+            {u"storageId"_s, storageId},
+            {u"entryPath"_s, entry.readEntry("Exec", QString())},
+            {u"desktopPath"_s, path},
+            {u"name"_s, file.readName()},
+            {u"comment"_s, file.readComment()},
+            {u"icon"_s, file.readIcon()},
+            {u"categories"_s, entry.readXdgListEntry("Categories").join(u',')},
+            {u"startupNotify"_s, entry.readEntry("StartupNotify", true) ? u"true"_s : u"false"_s},
+        });
+        added.append(id);
+    }
+    if (!added.isEmpty()) {
+        writeFavorites(config, favs, list);
+    }
+    return added;
+}
+
+void System::removeFavorites(const QStringList &desktopIds)
+{
+    KConfig config(favoritesFile, KConfig::SimpleConfig);
+    KConfigGroup favs = config.group(u"Favs"_s);
+    QList<QMap<QString, QString>> list = readFavorites(favs);
+    const qsizetype before = list.size();
+    list.removeIf([&desktopIds](const auto &fav) {
+        QString id = fav.value(u"storageId"_s);
+        if (id.endsWith(u".desktop"_s)) {
+            id.chop(8);
+        }
+        return desktopIds.contains(id);
+    });
+    if (list.size() != before) {
+        writeFavorites(config, favs, list);
+    }
 }

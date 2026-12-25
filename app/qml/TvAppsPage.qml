@@ -32,7 +32,7 @@ StepPage {
     Repeater {
         id: installRepeater
 
-        model: Plan.revision >= 0 ? Plan.tvAppInstalls : []
+        model: Plan.revision >= 0 ? Plan.tvAppInstalls.filter(app => !app.hidden) : []
 
         BigscreenUI.SwitchDelegate {
             required property var modelData
@@ -53,6 +53,53 @@ StepPage {
             checked: modelData.installed || (Plan.installChoices[modelData.id] ?? false)
             onToggled: Plan.setInstall(modelData.id, checked)
         }
+    }
+
+    BigscreenUI.Label {
+        Layout.fillWidth: true
+        Layout.topMargin: Kirigami.Units.gridUnit
+        visible: streamingRepeater.count > 0
+        text: i18n("Streaming services")
+        type: BigscreenUI.Label.Section
+        wrapMode: Text.Wrap
+    }
+    BigscreenUI.Label {
+        Layout.fillWidth: true
+        Layout.bottomMargin: Kirigami.Units.smallSpacing
+        visible: streamingRepeater.count > 0
+        text: Plan.streamingPossible
+              ? i18n("Each one switched on gets a tile that opens the service's website full screen in Google Chrome, which is installed if it isn't already. Sign in once per service. The picture is up to about 1080p, and the websites are easiest with a mouse, an air mouse or KDE Connect.")
+              : i18n("These need Google Chrome from Flathub, which can't be installed from here.")
+        color: Kirigami.Theme.disabledTextColor
+        wrapMode: Text.Wrap
+    }
+
+    Repeater {
+        id: streamingRepeater
+
+        model: Plan.revision >= 0 ? Plan.streamingServices : []
+
+        BigscreenUI.SwitchDelegate {
+            required property var modelData
+
+            Layout.fillWidth: true
+            icon.name: "video-television"
+            text: modelData.title
+            description: modelData.on ? i18n("Has a tile. Switch off to remove it.") : ""
+            enabled: modelData.on || Plan.streamingPossible
+            checked: Plan.streamingChoices[modelData.id] ?? false
+            onToggled: Plan.setStreaming(modelData.id, checked)
+        }
+    }
+
+    BigscreenUI.SwitchDelegate {
+        Layout.fillWidth: true
+        Layout.topMargin: Kirigami.Units.gridUnit
+        icon.name: "starred-symbolic"
+        text: i18n("Put these on the home screen's Favorites row")
+        description: i18n("The apps and streaming services switched on above, first on the home screen. They show there the next time you log in. Change them later with Edit Home Screen.")
+        checked: Plan.addToFavorites
+        onToggled: Plan.addToFavorites = checked
     }
 
     BigscreenUI.Label {

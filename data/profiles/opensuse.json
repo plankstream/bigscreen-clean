@@ -15,6 +15,7 @@
             "kind": "package",
             "package": "plank-stream",
             "icon": "io.github.plankstream.PlankStream",
+            "desktopId": "io.github.plankstream.PlankStream",
             "title": "Plank Stream",
             "description": "Films, shows and music: your own files, and a Jellyfin server.",
             "recommended": true
@@ -24,6 +25,7 @@
             "kind": "package",
             "package": "aura-browser",
             "icon": "org.kde.aura-browser",
+            "desktopId": "org.kde.aura-browser",
             "title": "Aura Browser",
             "description": "KDE's web browser for the TV, used with the remote. Plasma Bigscreen opens web pages in it.",
             "recommended": true
@@ -35,6 +37,7 @@
             "remote": "flathub",
             "remoteUrl": "https://dl.flathub.org/repo/flathub.flatpakrepo",
             "icon": "rocks.shy.VacuumTube",
+            "desktopId": "rocks.shy.VacuumTube",
             "title": "VacuumTube",
             "description": "YouTube's own TV screen, made for a remote. From Flathub.",
             "recommended": true
@@ -44,10 +47,33 @@
             "kind": "package",
             "package": "planksecurity",
             "icon": "io.github.plankstream.PlankSecurity",
+            "desktopId": "io.github.plankstream.PlankSecurity",
             "title": "PlankSecurity",
             "description": "Shows the doorbell camera on the TV when someone rings. Needs Home Assistant.",
             "recommended": false
+        },
+        {
+            "id": "google-chrome",
+            "kind": "flatpak",
+            "app": "com.google.Chrome",
+            "remote": "flathub",
+            "remoteUrl": "https://dl.flathub.org/repo/flathub.flatpakrepo",
+            "icon": "com.google.Chrome",
+            "desktopId": "com.google.Chrome",
+            "title": "Google Chrome",
+            "description": "The browser the streaming services open in. From Flathub.",
+            "recommended": false,
+            "hidden": true
         }
+    ],
+    "streamingBrowser": { "install": "google-chrome", "app": "com.google.Chrome" },
+    "streamingServices": [
+        { "id": "netflix", "title": "Netflix", "url": "https://www.netflix.com/" },
+        { "id": "disney-plus", "title": "Disney+", "url": "https://www.disneyplus.com/" },
+        { "id": "hulu", "title": "Hulu", "url": "https://www.hulu.com/" },
+        { "id": "hbo-max", "title": "HBO Max", "url": "https://www.hbomax.com/" },
+        { "id": "peacock", "title": "Peacock", "url": "https://www.peacocktv.com/" },
+        { "id": "apple-tv", "title": "Apple TV", "url": "https://tv.apple.com/" }
     ],
     "services": [
         {

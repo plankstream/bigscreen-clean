@@ -61,7 +61,23 @@ public:
     // Starts the part that turns a laptop's screen off while a TV is plugged in, unless it runs already
     Q_INVOKABLE void startDisplayWatcher();
 
+    // The profile's streaming services that have a tile in the user's apps, by id
+    Q_INVOKABLE QStringList streamingTiles() const;
+    // Adds or removes the tile for one of the profile's streaming services; it opens the service's
+    // website full screen in the profile's streaming browser. False if it couldn't be done
+    Q_INVOKABLE bool setStreamingTile(const QString &id, bool on);
+
+    // Puts apps on the Bigscreen home screen's Favorites row, after the ones there, by desktop file name
+    // without ".desktop"; returns the ones added. The home screen reads the row when it starts
+    Q_INVOKABLE QStringList addFavorites(const QStringList &desktopIds);
+    // The apps on the Favorites row now, by desktop file name without ".desktop"
+    Q_INVOKABLE QStringList favorites() const;
+    // Takes apps added that way off the row again
+    Q_INVOKABLE void removeFavorites(const QStringList &desktopIds);
+
 private:
+    QString streamingTilePath(const QString &id) const;
+
     QString resolve(const QString &path) const;
     void finish(int exitCode, const QString &output, QJSValue callback);
 
