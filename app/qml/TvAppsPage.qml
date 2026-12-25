@@ -83,7 +83,7 @@ StepPage {
             required property var modelData
 
             Layout.fillWidth: true
-            icon.name: "video-television"
+            icon.name: modelData.icon || "video-television"
             text: modelData.title
             description: modelData.on ? i18n("Has a tile. Switch off to remove it.") : ""
             enabled: modelData.on || Plan.streamingPossible

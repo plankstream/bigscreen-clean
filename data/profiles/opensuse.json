@@ -68,12 +68,12 @@
     ],
     "streamingBrowser": { "install": "google-chrome", "app": "com.google.Chrome" },
     "streamingServices": [
-        { "id": "netflix", "title": "Netflix", "url": "https://www.netflix.com/" },
-        { "id": "disney-plus", "title": "Disney+", "url": "https://www.disneyplus.com/" },
-        { "id": "hulu", "title": "Hulu", "url": "https://www.hulu.com/" },
-        { "id": "hbo-max", "title": "HBO Max", "url": "https://www.hbomax.com/" },
-        { "id": "peacock", "title": "Peacock", "url": "https://www.peacocktv.com/" },
-        { "id": "apple-tv", "title": "Apple TV", "url": "https://tv.apple.com/" }
+        { "id": "netflix", "title": "Netflix", "url": "https://www.netflix.com/", "icon": "io.github.plankstream.BigscreenClean.stream-netflix" },
+        { "id": "disney-plus", "title": "Disney+", "url": "https://www.disneyplus.com/", "icon": "io.github.plankstream.BigscreenClean.stream-disney-plus" },
+        { "id": "hulu", "title": "Hulu", "url": "https://www.hulu.com/", "icon": "io.github.plankstream.BigscreenClean.stream-hulu" },
+        { "id": "hbo-max", "title": "HBO Max", "url": "https://www.hbomax.com/", "icon": "io.github.plankstream.BigscreenClean.stream-hbo-max" },
+        { "id": "peacock", "title": "Peacock", "url": "https://www.peacocktv.com/", "icon": "io.github.plankstream.BigscreenClean.stream-peacock" },
+        { "id": "apple-tv", "title": "Apple TV", "url": "https://tv.apple.com/", "icon": "io.github.plankstream.BigscreenClean.stream-apple-tv" }
     ],
     "services": [
         {

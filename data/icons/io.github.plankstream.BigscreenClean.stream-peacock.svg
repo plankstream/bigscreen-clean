@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0D0D0D"/>
+      <stop offset="1" stop-color="#000000"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="40" fill="url(#bg)"/>
+  <text x="128" y="146.2" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="46" fill="#FFFFFF">Peacock</text>
+  <rect x="53.0" y="190" width="20" height="8" rx="4" fill="#FCCC12"/>
+  <rect x="79.0" y="190" width="20" height="8" rx="4" fill="#F38B1F"/>
+  <rect x="105.0" y="190" width="20" height="8" rx="4" fill="#E2263E"/>
+  <rect x="131.0" y="190" width="20" height="8" rx="4" fill="#6E55DC"/>
+  <rect x="157.0" y="190" width="20" height="8" rx="4" fill="#069DE0"/>
+  <rect x="183.0" y="190" width="20" height="8" rx="4" fill="#05AC3F"/>
+</svg>

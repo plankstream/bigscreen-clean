@@ -116,7 +116,7 @@ QtObject {
 
         const tiles = System.streamingTiles();
         streamingServices = (System.profile.streamingServices ?? []).map(service => ({
-            id: service.id, title: service.title, on: tiles.includes(service.id)
+            id: service.id, title: service.title, icon: service.icon ?? "", on: tiles.includes(service.id)
         }));
         const streaming = {};
         for (const service of streamingServices) {
@@ -457,6 +457,10 @@ QtObject {
         const tiles = new Set(next.streamingTiles ?? []);
         for (const service of streamingToAdd()) {
             if (System.setStreamingTile(service.id, true)) tiles.add(service.id);
+        }
+        // Tiles kept are written again, for a new name or picture
+        for (const service of streamingServices.filter(service => service.on && streamingChoices[service.id])) {
+            System.setStreamingTile(service.id, true);
         }
         for (const service of streamingToRemove()) {
             if (System.setStreamingTile(service.id, false)) tiles.delete(service.id);

@@ -76,6 +76,8 @@ public:
     Q_INVOKABLE void removeFavorites(const QStringList &desktopIds);
 
 private:
+    // Brings an app's entry on the Favorites row up to date with its desktop file, if it's there
+    void refreshFavorite(const QString &desktopId);
     QString streamingTilePath(const QString &id) const;
 
     QString resolve(const QString &path) const;
