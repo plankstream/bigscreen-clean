@@ -1,0 +1,330 @@
+// SPDX-FileCopyrightText: 2026 BigScreen-Clean contributors
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+// The privileged half of BigScreen-Clean, started through pkexec. It does only the changes named in
+// the distribution profile, and checks every argument against it, so polkit's password prompt can't be
+// used to run anything else.
+//
+// Usage: bigscreen-clean-helper [--dry-run] ACTION...
+// Each action is one argument, "verb" or "verb:arg,arg":
+//   service-disable:UNIT,...    stop and disable units the profile lists
+//   service-enable:UNIT,...     enable and start them again (undo)
+//   logind-idle:on|off          let only the desktop act on idle (a logind drop-in), or remove it
+//   autologin:SESSION|off       sign the calling user in to SESSION at start-up, or stop doing so
+//   packages-preview:PKG,...    print what removing these packages would remove, changing nothing
+//   packages-remove:PKG,...     remove them and lock them so updates don't bring them back
+//   packages-restore:PKG,...    unlock and install them again (undo)
+
+#include <QCoreApplication>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QProcess>
+#include <QRegularExpression>
+#include <QTextStream>
+
+#include <pwd.h>
+#include <unistd.h>
+
+using namespace Qt::StringLiterals;
+
+namespace
+{
+QTextStream out(stdout);
+QTextStream err(stderr);
+bool dryRun = false;
+// While checking the actions first: nothing is printed or changed
+bool checking = false;
+
+const QString LOGIND_DROPIN = u"/etc/systemd/logind.conf.d/50-bigscreen-clean.conf"_s;
+const QString SDDM_DROPIN = u"/etc/sddm.conf.d/50-bigscreen-clean-autologin.conf"_s;
+
+QJsonObject loadProfile()
+{
+    QString dir = QStringLiteral(PROFILE_DIR);
+    // Tests may point at the source tree, but only when not running as root
+    if (geteuid() != 0 && qEnvironmentVariableIsSet("BIGSCREEN_CLEAN_PROFILE_DIR")) {
+        dir = qEnvironmentVariable("BIGSCREEN_CLEAN_PROFILE_DIR");
+    }
+
+    QStringList ids;
+    QFile osRelease(u"/etc/os-release"_s);
+    if (osRelease.open(QIODevice::ReadOnly)) {
+        const auto lines = QString::fromUtf8(osRelease.readAll()).split(u'\n');
+        for (const QString &line : lines) {
+            if (line.startsWith(u"ID="_s) || line.startsWith(u"ID_LIKE="_s)) {
+                QString value = line.section(u'=', 1);
+                value.remove(u'"');
+                ids << value.split(u' ', Qt::SkipEmptyParts);
+            }
+        }
+    }
+    for (const QString &id : std::as_const(ids)) {
+        QString name = id;
+        if (name.startsWith(u"opensuse"_s) || name == u"suse"_s) {
+            name = u"opensuse"_s;
+        }
+        QFile file(dir + u'/' + name + u".json"_s);
+        if (file.open(QIODevice::ReadOnly)) {
+            return QJsonDocument::fromJson(file.readAll()).object();
+        }
+    }
+    return {};
+}
+
+bool run(const QString &program, const QStringList &args, QString *output = nullptr)
+{
+    if (checking && !output) {
+        return true;
+    }
+    if (dryRun && !output) {
+        out << "would run: " << program << ' ' << args.join(u' ') << Qt::endl;
+        return true;
+    }
+    QProcess process;
+    process.setProcessChannelMode(output ? QProcess::SeparateChannels : QProcess::ForwardedChannels);
+    process.start(program, args);
+    if (!process.waitForFinished(30 * 60 * 1000)) {
+        err << program << " didn't finish" << Qt::endl;
+        return false;
+    }
+    if (output) {
+        *output = QString::fromUtf8(process.readAllStandardOutput());
+    }
+    return process.exitStatus() == QProcess::NormalExit && process.exitCode() == 0;
+}
+
+bool writeFile(const QString &path, const QString &text)
+{
+    if (checking) {
+        return true;
+    }
+    if (dryRun) {
+        out << "would write " << path << ":\n" << text << Qt::endl;
+        return true;
+    }
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        err << "can't write " << path << Qt::endl;
+        return false;
+    }
+    file.write(text.toUtf8());
+    file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadGroup | QFileDevice::ReadOther);
+    return true;
+}
+
+bool removeFile(const QString &path)
+{
+    if (checking) {
+        return true;
+    }
+    if (dryRun) {
+        out << "would remove " << path << Qt::endl;
+        return true;
+    }
+    return !QFile::exists(path) || QFile::remove(path);
+}
+
+// Every unit any service entry of the profile names
+QStringList allowedUnits(const QJsonObject &profile)
+{
+    QStringList units;
+    const auto services = profile.value(u"services"_s).toArray();
+    for (const auto &service : services) {
+        const auto list = service.toObject().value(u"units"_s).toArray();
+        for (const auto &unit : list) {
+            units << unit.toString();
+        }
+    }
+    return units;
+}
+
+// The user who asked, from pkexec; actions for a user only ever act on that user
+QString callingUser()
+{
+    bool ok = false;
+    const uid_t uid = qEnvironmentVariable("PKEXEC_UID").toUInt(&ok);
+    const passwd *pw = getpwuid(ok ? uid : getuid());
+    return pw && pw->pw_uid >= 1000 ? QString::fromLocal8Bit(pw->pw_name) : QString();
+}
+
+// A package may be removed only if it's installed, puts an application in the menu, and isn't protected
+bool packageAllowed(const QJsonObject &profile, const QString &package, bool mustBeInstalled)
+{
+    static const QRegularExpression name(u"^[A-Za-z0-9][A-Za-z0-9+._-]*$"_s);
+    if (!name.match(package).hasMatch()) {
+        return false;
+    }
+    const auto protectedList = profile.value(u"protectedPackages"_s).toArray();
+    for (const auto &pattern : protectedList) {
+        if (QRegularExpression(pattern.toString()).match(package).hasMatch()) {
+            err << package << " is protected" << Qt::endl;
+            return false;
+        }
+    }
+    if (!mustBeInstalled) {
+        return true;
+    }
+    QString files;
+    if (!run(u"rpm"_s, {u"-ql"_s, u"--"_s, package}, &files)) {
+        err << package << " isn't installed" << Qt::endl;
+        return false;
+    }
+    const auto lines = files.split(u'\n');
+    for (const QString &file : lines) {
+        if (file.startsWith(u"/usr/share/applications/"_s) && file.endsWith(u".desktop"_s)) {
+            return true;
+        }
+    }
+    err << package << " has no application in the menu" << Qt::endl;
+    return false;
+}
+
+QStringList packageCommand(const QJsonObject &profile, const QString &key)
+{
+    QStringList command;
+    const auto list = profile.value(u"packageManager"_s).toObject().value(key).toArray();
+    for (const auto &part : list) {
+        command << part.toString();
+    }
+    return command;
+}
+
+bool runPackageCommand(const QJsonObject &profile, const QString &key, const QStringList &packages, bool preview = false)
+{
+    QStringList command = packageCommand(profile, key);
+    if (command.isEmpty()) {
+        err << "the profile has no " << key << " command" << Qt::endl;
+        return false;
+    }
+    const QString program = command.takeFirst();
+    command << u"--"_s << packages;
+    if (preview) {
+        if (checking) {
+            return true;
+        }
+        QProcess process;
+        process.setProcessChannelMode(QProcess::ForwardedChannels);
+        process.start(program, command);
+        process.waitForFinished(10 * 60 * 1000);
+        return process.exitCode() == 0;
+    }
+    return run(program, command);
+}
+
+bool doAction(const QJsonObject &profile, const QString &action)
+{
+    const QString verb = action.section(u':', 0, 0);
+    const QStringList args = action.section(u':', 1).split(u',', Qt::SkipEmptyParts);
+
+    if (verb == u"service-disable"_s || verb == u"service-enable"_s) {
+        const QStringList allowed = allowedUnits(profile);
+        for (const QString &unit : args) {
+            if (!allowed.contains(unit)) {
+                err << unit << " isn't a service this tool changes" << Qt::endl;
+                return false;
+            }
+        }
+        const bool disable = verb == u"service-disable"_s;
+        return run(u"systemctl"_s, QStringList{disable ? u"disable"_s : u"enable"_s, u"--now"_s, u"--"_s} + args);
+    }
+
+    if (verb == u"logind-idle"_s && args.size() == 1) {
+        if (args.first() == u"on"_s) {
+            // Read at the next start; restarting logind would end the running session
+            return writeFile(LOGIND_DROPIN,
+                             u"# Written by BigScreen-Clean: Plasma decides what happens when the computer is idle\n"
+                             "[Login]\nIdleAction=ignore\n"_s);
+        }
+        if (args.first() == u"off"_s) {
+            return removeFile(LOGIND_DROPIN);
+        }
+        return false;
+    }
+
+    if (verb == u"autologin"_s && args.size() == 1) {
+        if (args.first() == u"off"_s) {
+            return removeFile(SDDM_DROPIN);
+        }
+        const QString user = callingUser();
+        const QString session = args.first();
+        static const QRegularExpression sessionName(u"^[A-Za-z0-9._-]+$"_s);
+        if (user.isEmpty() || !sessionName.match(session).hasMatch()
+            || !QFile::exists(u"/usr/share/wayland-sessions/"_s + session + u".desktop"_s)) {
+            err << "no such user or session" << Qt::endl;
+            return false;
+        }
+        return writeFile(SDDM_DROPIN,
+                         u"# Written by BigScreen-Clean: start straight into the TV session\n"
+                         "[Autologin]\nUser=%1\nSession=%2\nRelogin=false\n"_s.arg(user, session));
+    }
+
+    if (verb == u"packages-preview"_s || verb == u"packages-remove"_s || verb == u"packages-restore"_s) {
+        if (args.isEmpty()) {
+            return false;
+        }
+        const bool restore = verb == u"packages-restore"_s;
+        for (const QString &package : args) {
+            if (!packageAllowed(profile, package, !restore)) {
+                return false;
+            }
+        }
+        if (verb == u"packages-preview"_s) {
+            return runPackageCommand(profile, u"previewRemove"_s, args, true);
+        }
+        if (restore) {
+            return runPackageCommand(profile, u"unlock"_s, args) && runPackageCommand(profile, u"install"_s, args);
+        }
+        return runPackageCommand(profile, u"remove"_s, args) && runPackageCommand(profile, u"lock"_s, args);
+    }
+
+    err << "unknown action " << action << Qt::endl;
+    return false;
+}
+}
+
+int main(int argc, char *argv[])
+{
+    QCoreApplication app(argc, argv);
+    QStringList actions = app.arguments().mid(1);
+    if (actions.value(0) == u"--dry-run"_s) {
+        dryRun = true;
+        actions.removeFirst();
+    }
+    if (actions.isEmpty()) {
+        err << "usage: bigscreen-clean-helper [--dry-run] ACTION..." << Qt::endl;
+        return 2;
+    }
+    if (!dryRun && geteuid() != 0) {
+        err << "run through pkexec" << Qt::endl;
+        return 2;
+    }
+
+    const QJsonObject profile = loadProfile();
+    if (profile.isEmpty()) {
+        err << "no profile for this system" << Qt::endl;
+        return 3;
+    }
+
+    // Check everything before changing anything, so a bad action leaves the system as it was
+    checking = true;
+    for (const QString &action : std::as_const(actions)) {
+        if (!doAction(profile, action)) {
+            return 4;
+        }
+    }
+    checking = false;
+
+    for (const QString &action : std::as_const(actions)) {
+        out << "== " << action << Qt::endl;
+        if (!doAction(profile, action)) {
+            err << "failed: " << action << Qt::endl;
+            return 1;
+        }
+    }
+    return 0;
+}

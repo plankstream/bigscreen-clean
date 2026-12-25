@@ -1,0 +1,387 @@
+// SPDX-FileCopyrightText: 2026 BigScreen-Clean contributors
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+pragma Singleton
+
+import QtQuick
+
+import io.github.plankstream.bigscreenclean
+
+// Every choice on the pages, what the computer has now, and making the changes (and undoing them).
+//
+// Settings for the TV only go in ~/.config/plasma-bigscreen, which only the Bigscreen session reads, with
+// each key locked ([$i]) so the desktop session's own settings don't win there. System changes go through
+// the helper in one password prompt. What each change replaced is kept in a record, so Undo can put it back.
+QtObject {
+    id: root
+
+    // Screen and sleep
+    // Minutes of no input before the screen turns off; 0 for never
+    property int screenOffMinutes: 60
+    property bool noScreenLock: true
+    property bool noSleepOnPower: true
+    property bool onlyPlasmaOnIdle: true
+
+    // Couch
+    property bool autologin: false
+    property bool bluetoothAtStart: true
+
+    // Services and performance: service id → turn it off
+    property var serviceChoices: ({})
+    property bool fileIndexingOff: true
+    property bool performanceProfile: true
+
+    // Apps: app id → hidden from the TV launcher
+    property var hiddenChoices: ({})
+    property bool uninstallHidden: false
+
+    // What the computer has now, filled in by load()
+    // [{ id, title, description, recommended, units: [enabled unit names] }], only services that are on
+    property var services: []
+    // [{ id, name, comment, icon, path, tvApp }]
+    property var apps: []
+    property bool fileIndexingOn: false
+    property bool bluetoothOn: false
+    property int revision: 0
+    readonly property bool loaded: __pending === 0 && __started
+
+    // The record of the last changes, or null
+    property var record: null
+    readonly property bool canUndo: record !== null
+
+    property int __pending: 0
+    property bool __started: false
+
+    readonly property string bigscreenSession: "plasma-bigscreen-wayland"
+    readonly property var overlayFiles: ["powerdevilrc", "kscreenlockerrc"]
+
+    function load(): void {
+        __started = true;
+        record = JSON.parse(System.readText("state/changes.json") ?? "null");
+
+        // Services the profile knows of that are on now
+        const profileServices = System.profile.services ?? [];
+        const found = [];
+        for (const service of profileServices) {
+            const entry = { id: service.id, title: service.title, description: service.description,
+                            recommended: service.recommended, units: [] };
+            found.push(entry);
+            for (const unit of service.units) {
+                __pending++;
+                System.run("systemctl", ["is-enabled", unit], (code, output) => {
+                    if (output.trim() === "enabled") {
+                        entry.units.push(unit);
+                    }
+                    __done(() => {
+                        root.services = found.filter(s => s.units.length > 0);
+                        const choices = {};
+                        for (const s of root.services) {
+                            choices[s.id] = root.serviceChoices[s.id] ?? s.recommended;
+                        }
+                        root.serviceChoices = choices;
+                    });
+                });
+            }
+        }
+
+        fileIndexingOn = System.readConfig("baloofilerc", ["Basic Settings"], "Indexing-Enabled", true);
+        fileIndexingOff = fileIndexingOn;
+        bluetoothOn = System.readConfig("bluedevilglobalrc", ["Global"], "launchState", "remember") === "enable";
+        bluetoothAtStart = true;
+
+        // Apps, with what the launcher hides now
+        const hidden = currentBlocklist();
+        const tvPatterns = (System.profile.tvApps ?? []).map(p => new RegExp("^" + p.replace(/[.+]/g, "\\$&").replace(/\*/g, ".*") + "$"));
+        // TV apps first, then the rest, each by name as listed
+        const all = System.applications().map(app => Object.assign({}, app, { tvApp: tvPatterns.some(p => p.test(app.id)) }));
+        apps = all.filter(app => app.tvApp).concat(all.filter(app => !app.tvApp));
+        const choices = {};
+        for (const app of apps) {
+            // Already hidden stays hidden; otherwise TV apps show and the rest are hidden
+            choices[app.id] = hidden.includes(app.id) || !app.tvApp;
+        }
+        hiddenChoices = choices;
+        revision++;
+    }
+
+    function __done(then: var): void {
+        __pending--;
+        if (__pending === 0) {
+            then();
+            revision++;
+        }
+    }
+
+    // The launcher's list of hidden apps, as the session sees it (Bigscreen's own defaults included)
+    function currentBlocklist(): var {
+        const text = String(System.readConfig("applications-blacklistrc", ["Applications"], "blacklist", ""));
+        return text.split(",").map(s => s.trim()).filter(s => s.length > 0);
+    }
+
+    function setService(id: string, off: bool): void {
+        const choices = Object.assign({}, serviceChoices);
+        choices[id] = off;
+        serviceChoices = choices;
+    }
+
+    function setHidden(id: string, hidden: bool): void {
+        const choices = Object.assign({}, hiddenChoices);
+        choices[id] = hidden;
+        hiddenChoices = choices;
+    }
+
+    function hiddenApps(): var {
+        return apps.filter(app => hiddenChoices[app.id]);
+    }
+
+    // Units to turn off, from the services chosen
+    function unitsToDisable(): var {
+        return services.filter(s => serviceChoices[s.id]).reduce((all, s) => all.concat(s.units), []);
+    }
+
+    function screenOffText(minutes: int): string {
+        if (minutes === 0) {
+            return i18nc("@item:inlistbox screen turns off", "Never");
+        }
+        return minutes < 60 ? i18ncp("@item:inlistbox screen turns off after", "After %1 minute", "After %1 minutes", minutes)
+                            : i18ncp("@item:inlistbox screen turns off after", "After %1 hour", "After %1 hours", minutes / 60);
+    }
+
+    // Plain sentences for the review page
+    function summary(): var {
+        const lines = [];
+        lines.push(screenOffMinutes === 0
+            ? i18n("The screen stays on. Plasma Bigscreen keeps the computer awake.")
+            : i18n("The screen dims, then turns off %1 without input. Video players keep it on while playing.", screenOffText(screenOffMinutes).toLowerCase()));
+        if (noScreenLock) lines.push(i18n("The screen doesn't lock, so no password is typed on the TV."));
+        if (noSleepOnPower) lines.push(i18n("The computer doesn't go to sleep by itself while plugged in."));
+        if (performanceProfile) lines.push(i18n("Full performance while plugged in."));
+        if (onlyPlasmaOnIdle) lines.push(i18n("Only Plasma acts when the computer is idle (from the next start)."));
+        if (autologin) lines.push(i18n("The computer starts straight into Plasma Bigscreen as %1 (from the next start).", System.userName));
+        if (bluetoothAtStart && !bluetoothOn) lines.push(i18n("Bluetooth turns on at start-up, so remotes and controllers reconnect."));
+        for (const s of services.filter(s => serviceChoices[s.id])) {
+            lines.push(i18nc("@info service name", "Turn off: %1", s.title));
+        }
+        if (fileIndexingOff && fileIndexingOn) lines.push(i18n("Turn off file indexing (search inside files)."));
+        const blocklist = currentBlocklist();
+        const hidden = hiddenApps().filter(app => !blocklist.includes(app.id));
+        if (hidden.length > 0) {
+            lines.push(i18np("Hide %1 app from the TV launcher: %2", "Hide %1 apps from the TV launcher: %2", hidden.length, __names(hidden)));
+        }
+        const shown = apps.filter(app => !hiddenChoices[app.id] && blocklist.includes(app.id));
+        if (shown.length > 0) {
+            lines.push(i18np("Show %1 app in the TV launcher again: %2", "Show %1 apps in the TV launcher again: %2", shown.length, __names(shown)));
+        }
+        if (uninstallHidden && hiddenApps().length > 0) lines.push(i18n("Uninstall the hidden apps' packages (you'll see the list first)."));
+        return lines;
+    }
+
+    // A few names, and how many more
+    function __names(list: var): string {
+        const first = list.slice(0, 5).map(a => a.name).join(", ");
+        return list.length > 5 ? i18nc("@info some app names, and a count of the rest", "%1 and %2 more", first, list.length - 5) : first;
+    }
+
+    // The locked Bigscreen-only settings files
+    function overlayText(file: string): var {
+        const lines = ["# Written by BigScreen-Clean. Only Plasma Bigscreen reads this folder; [$i] keeps these values in it."];
+        const entry = (key, value) => `${key}[$i]=${value}`;
+        if (file === "powerdevilrc") {
+            lines.push("[AC][Display]");
+            const off = screenOffMinutes * 60;
+            lines.push(entry("TurnOffDisplayWhenIdle", off > 0));
+            lines.push(entry("DimDisplayWhenIdle", off > 0));
+            if (off > 0) {
+                lines.push(entry("TurnOffDisplayIdleTimeoutSec", off));
+                lines.push(entry("DimDisplayIdleTimeoutSec", Math.max(60, off - 60)));
+            }
+            if (noScreenLock) lines.push(entry("LockBeforeTurnOffDisplay", false));
+            if (noSleepOnPower) {
+                lines.push("", "[AC][SuspendAndShutdown]", entry("AutoSuspendAction", 0));
+            }
+            if (performanceProfile) {
+                lines.push("", "[AC][Performance]", entry("PowerProfile", "performance"));
+            }
+        } else if (file === "kscreenlockerrc") {
+            if (!noScreenLock) {
+                return null;
+            }
+            lines.push("[Daemon]", entry("Autolock", false), entry("LockOnResume", false));
+        }
+        return lines.join("\n") + "\n";
+    }
+
+    // Settings in the user's own files; each change keeps what it replaced
+    function configChanges(): var {
+        const changes = [];
+        // Plasma Bigscreen's own "Power inhibition": on keeps the screen on, off lets the timer above work
+        changes.push({ file: "plasmabigscreenrc", groups: ["General"], key: "pmInhibitionEnabled", value: screenOffMinutes === 0 });
+        if (bluetoothAtStart) {
+            changes.push({ file: "bluedevilglobalrc", groups: ["Global"], key: "launchState", value: "enable" });
+        }
+        // The launcher's hidden apps: Bigscreen's defaults, plus the apps chosen, minus the ones shown again
+        const list = currentBlocklist().filter(id => !(id in hiddenChoices) || hiddenChoices[id]);
+        for (const app of hiddenApps()) {
+            if (!list.includes(app.id)) list.push(app.id);
+        }
+        const value = list.join(",");
+        // Plasma 6.8 reads "blacklist"; later versions read "blocklist" from their own file
+        changes.push({ file: "applications-blacklistrc", groups: ["Applications"], key: "blacklist", value: value });
+        changes.push({ file: "applications-blocklistrc", groups: ["Applications"], key: "blocklist", value: value });
+        return changes;
+    }
+
+    function systemActions(): var {
+        const actions = [];
+        const units = unitsToDisable();
+        if (units.length > 0) actions.push("service-disable:" + units.join(","));
+        if (onlyPlasmaOnIdle) actions.push("logind-idle:on");
+        if (autologin) actions.push("autologin:" + bigscreenSession);
+        return actions;
+    }
+
+    // Packages that own the hidden apps, for uninstalling; callback(packages)
+    function packagesFor(apps: var, callback: var): void {
+        const owner = System.profile.packageManager?.owner ?? [];
+        if (owner.length === 0 || apps.length === 0) {
+            callback([]);
+            return;
+        }
+        System.run(owner[0], owner.slice(1).concat(apps.map(a => a.path)), (code, output) => {
+            const protectedPatterns = (System.profile.protectedPackages ?? []).map(p => new RegExp(p));
+            const names = output.split("\n").map(s => s.trim())
+                .filter(s => /^[A-Za-z0-9][A-Za-z0-9+._-]*$/.test(s))
+                .filter(s => !protectedPatterns.some(p => p.test(s)));
+            callback([...new Set(names)]);
+        });
+    }
+
+    function __saveRecord(next: var): void {
+        record = next;
+        System.writeText("state/changes.json", JSON.stringify(next, null, 2));
+    }
+
+    // Makes the user's changes, then the system ones; callback(error, output)
+    function apply(callback: var): void {
+        // Keep what was there before the first run, so Undo goes back to the computer as it was
+        const next = record ? JSON.parse(JSON.stringify(record)) : { version: 1, overlays: {}, config: [], units: [], logind: false, autologin: false, packages: [], fileIndexing: null };
+        next.date = new Date().toISOString();
+
+        for (const file of overlayFiles) {
+            const path = "config/plasma-bigscreen/" + file;
+            if (!(file in next.overlays)) {
+                next.overlays[file] = System.readText(path);
+            }
+            const text = overlayText(file);
+            System.writeText(path, text === null ? next.overlays[file] : text);
+        }
+
+        const sentinel = "\u0001absent";
+        for (const change of configChanges()) {
+            if (!next.config.some(c => c.file === change.file && c.key === change.key && c.groups.join("/") === change.groups.join("/"))) {
+                const previous = System.readConfig(change.file, change.groups, change.key, sentinel);
+                next.config.push({ file: change.file, groups: change.groups, key: change.key, previous: previous === sentinel ? null : previous });
+            }
+            System.writeConfig(change.file, change.groups, change.key, change.value);
+        }
+
+        if (fileIndexingOff && fileIndexingOn) {
+            if (next.fileIndexing === null) next.fileIndexing = true;
+            System.run("balooctl6", ["disable"], () => {});
+        }
+
+        System.reloadPowerSettings();
+        __saveRecord(next);
+
+        const actions = systemActions();
+        if (actions.length === 0) {
+            callback("", "");
+            return;
+        }
+        if (!System.helperAvailable) {
+            callback(i18n("The system part of BigScreen-Clean isn't installed, so services and start-up weren't changed."), "");
+            return;
+        }
+        System.runPrivileged(actions, (code, output) => {
+            if (code !== 0) {
+                callback(code === 126 || code === 127 ? i18n("The password wasn't given, so services and start-up weren't changed.")
+                                                       : i18n("Some system changes failed."), output);
+                return;
+            }
+            const after = JSON.parse(JSON.stringify(root.record));
+            after.units = [...new Set(after.units.concat(root.unitsToDisable()))];
+            after.logind = after.logind || root.onlyPlasmaOnIdle;
+            after.autologin = after.autologin || root.autologin;
+            root.__saveRecord(after);
+            callback("", output);
+        });
+    }
+
+    // What uninstalling would remove, as the package manager says; callback(error, output, packages)
+    function previewUninstall(callback: var): void {
+        packagesFor(hiddenApps(), packages => {
+            if (packages.length === 0) {
+                callback(i18n("None of the hidden apps can be uninstalled: they're part of Plasma or the system."), "", []);
+                return;
+            }
+            System.runPrivileged(["packages-preview:" + packages.join(",")], (code, output) => {
+                callback(code === 0 ? "" : i18n("The list couldn't be made."), output, packages);
+            });
+        });
+    }
+
+    function uninstall(packages: var, callback: var): void {
+        System.runPrivileged(["packages-remove:" + packages.join(",")], (code, output) => {
+            if (code === 0) {
+                const after = JSON.parse(JSON.stringify(root.record));
+                after.packages = [...new Set(after.packages.concat(packages))];
+                root.__saveRecord(after);
+            }
+            callback(code === 0 ? "" : i18n("Uninstalling failed."), output);
+        });
+    }
+
+    // Puts everything in the record back; callback(error, output)
+    function undo(callback: var): void {
+        if (!record) {
+            callback("", "");
+            return;
+        }
+        for (const file in record.overlays) {
+            System.writeText("config/plasma-bigscreen/" + file, record.overlays[file]);
+        }
+        for (const change of record.config) {
+            if (change.previous === null) {
+                System.deleteConfig(change.file, change.groups, change.key);
+            } else {
+                System.writeConfig(change.file, change.groups, change.key, change.previous);
+            }
+        }
+        if (record.fileIndexing === true) {
+            System.run("balooctl6", ["enable"], () => {});
+        }
+        System.reloadPowerSettings();
+
+        const actions = [];
+        if (record.units.length > 0) actions.push("service-enable:" + record.units.join(","));
+        if (record.logind) actions.push("logind-idle:off");
+        if (record.autologin) actions.push("autologin:off");
+        if (record.packages.length > 0) actions.push("packages-restore:" + record.packages.join(","));
+
+        const finished = (error, output) => {
+            if (error.length === 0) {
+                System.writeText("state/changes.json", null);
+                root.record = null;
+                root.load();
+            }
+            callback(error, output);
+        };
+        if (actions.length === 0) {
+            finished("", "");
+            return;
+        }
+        System.runPrivileged(actions, (code, output) => {
+            finished(code === 0 ? "" : i18n("The system changes couldn't be undone."), output);
+        });
+    }
+}

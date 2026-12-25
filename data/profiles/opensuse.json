@@ -1,0 +1,68 @@
+{
+    "name": "openSUSE",
+    "packageManager": {
+        "previewRemove": ["zypper", "--non-interactive", "remove", "--dry-run"],
+        "remove": ["zypper", "--non-interactive", "remove"],
+        "lock": ["zypper", "--non-interactive", "addlock"],
+        "unlock": ["zypper", "--non-interactive", "removelock"],
+        "install": ["zypper", "--non-interactive", "install"],
+        "owner": ["rpm", "-qf", "--queryformat", "%{NAME}\\n"]
+    },
+    "services": [
+        {
+            "id": "printing",
+            "units": ["cups.service", "cups.socket", "cups.path"],
+            "title": "Printing",
+            "description": "The print service (CUPS). Nothing prints from a TV.",
+            "recommended": true
+        },
+        {
+            "id": "modem",
+            "units": ["ModemManager.service"],
+            "title": "Mobile broadband modems",
+            "description": "Looks for 4G and 5G modems. A TV box is on Wi-Fi or a cable.",
+            "recommended": true
+        },
+        {
+            "id": "wait-online",
+            "units": ["NetworkManager-wait-online.service"],
+            "title": "Waiting for the network at start-up",
+            "description": "Holds start-up until the network is connected. Apps connect when it's ready, so start-up is faster without it.",
+            "recommended": true
+        },
+        {
+            "id": "mcelog",
+            "units": ["mcelog.service"],
+            "title": "Hardware error log",
+            "description": "Logs processor and memory errors. Small, and useful when hunting a hardware fault.",
+            "recommended": false
+        },
+        {
+            "id": "smartd",
+            "units": ["smartd.service"],
+            "title": "Disk health checks",
+            "description": "Watches the disks for signs of failure. Keep it unless the disk is tiny and soldered in.",
+            "recommended": false
+        },
+        {
+            "id": "ssh",
+            "units": ["sshd.service"],
+            "title": "Remote sign-in (SSH)",
+            "description": "Lets another computer sign in to this one. Keep it if you look after this computer from elsewhere.",
+            "recommended": false
+        }
+    ],
+    "protectedPackages": [
+        "^plasma6-", "^kf6-", "^qt6-", "^systemsettings6$", "^kinfocenter6$", "^kmenuedit6$",
+        "^konsole$", "^dolphin$", "^discover6", "^myrlyn$", "^yast2", "^MozillaFirefox",
+        "^kdeconnect-kde$", "^drkonqi6$", "^spectacle$", "^xwaylandvideobridge$",
+        "^plank-stream$", "^bigscreen-clean$", "^chameleon-", "^aura-browser$"
+    ],
+    "tvApps": [
+        "io.github.plankstream.*", "org.kde.plasma.bigscreen.*", "kcm_mediacenter_*", "plasma-bigscreen-*",
+        "aura-browser", "org.kde.aura-browser", "org.kde.plank-player", "org.kde.plank.player",
+        "firefox", "steam", "kodi", "org.jellyfin.*", "com.github.iwalton3.jellyfin-media-player",
+        "com.moonlight_stream.Moonlight", "org.libretro.RetroArch", "net.retroarch.*", "tv.plex.*",
+        "com.spotify.Client", "io.github.plankstream.BigscreenClean"
+    ]
+}

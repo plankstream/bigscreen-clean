@@ -1,0 +1,43 @@
+# BigScreen-Clean
+
+A first-run guide that gets a computer ready for [Plasma Bigscreen](https://plasma-bigscreen.org), used with just a TV remote. It opens once, the first time Plasma Bigscreen starts, and stays in the app launcher for later.
+
+It isn't made by KDE.
+
+## What it does
+
+Five short steps. Nothing changes until the last one, which lists every change first.
+
+1. **Screen and sleep.** Plasma Bigscreen decides when the screen turns off, not the computer's own timers: dim, then off after 15 minutes to 2 hours, or never. No screen lock (a password is hard to type on a TV) and no sleeping while plugged in.
+2. **From the couch.** Optionally start straight into Plasma Bigscreen with no sign-in screen, turn Bluetooth on at start-up so remotes reconnect, and a shortcut to Bigscreen's remote and controller settings.
+3. **Services and speed.** Turn off services a TV doesn't need, such as printing, mobile modems and waiting for the network at start-up, plus file indexing. Full performance while plugged in.
+4. **Apps on the TV.** Hide apps that need a mouse and keyboard from the Bigscreen launcher. They stay installed and still show in the desktop session. Uninstalling them is a separate choice, off by default, and shows the package manager's list before anything is removed.
+5. **Check and apply.** System changes ask for the administrator password once.
+
+**Undo all changes** on the first page puts everything back as it was.
+
+## How it keeps the TV and the desktop apart
+
+The Bigscreen session reads settings from `~/.config/plasma-bigscreen` before the usual ones, and the desktop session doesn't. Screen, sleep and lock settings are written there, locked with `[$i]` so the desktop's own values don't win in the TV session. Hidden apps use the Bigscreen launcher's own list (`applications-blacklistrc`), the same one its "hide" option uses.
+
+System changes are made by a small helper started through polkit (`pkexec`). It only does the actions in the distribution profile and checks every argument against it: services it lists, a logind drop-in that leaves idle to Plasma, an SDDM drop-in for signing in at start-up, and removing packages that own a menu entry and aren't protected (Plasma, KDE Frameworks, Qt, the package manager and a few more are never removed). Removed packages are locked so updates don't bring them back; Undo unlocks and reinstalls them.
+
+What each change replaced is kept in `~/.local/state/bigscreen-clean/changes.json`.
+
+## Distributions
+
+openSUSE Tumbleweed and Slowroll for now. Everything distribution-specific (services, package commands, protected packages, apps known to work on a TV) is in one file, [`data/profiles/opensuse.json`](data/profiles/opensuse.json); a profile for another distribution can be added beside it.
+
+## Building
+
+Needs Qt 6, KDE Frameworks 6 (Config, CoreAddons, I18n, Kirigami, Service) and [bigscreen-ui](https://invent.kde.org/libraries/bigscreen-ui).
+
+```
+cmake -B build -DCMAKE_INSTALL_PREFIX=/usr
+cmake --build build
+sudo cmake --install build
+```
+
+## Licence
+
+GPL-2.0-or-later. Data files are CC0-1.0.

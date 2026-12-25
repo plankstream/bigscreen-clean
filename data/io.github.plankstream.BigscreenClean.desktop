@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=BigScreen-Clean
+GenericName=TV Setup
+Comment=Get this computer ready for Plasma Bigscreen: screen and sleep, remote control, services and apps
+Exec=bigscreen-clean
+Icon=io.github.plankstream.BigscreenClean
+Type=Application
+Categories=Settings;System;
+Keywords=bigscreen;tv;setup;screensaver;sleep;services;apps;remote;

@@ -1,0 +1,61 @@
+// SPDX-FileCopyrightText: 2026 BigScreen-Clean contributors
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Templates as T
+
+import org.kde.bigscreen.ui as BigscreenUI
+
+import io.github.plankstream.bigscreenclean
+
+StepPage {
+    id: root
+
+    step: 1
+    heading: i18n("Screen and sleep")
+    explanation: i18n("Plasma Bigscreen decides when the screen turns off, not the computer's own timers. Video players keep the screen on while something plays.")
+
+    onNext: root.window.nextStep(root.window.couchPageComponent)
+
+    T.StackView.onActivated: screenOffDelegate.forceActiveFocus()
+
+    BigscreenUI.ComboBoxDelegate {
+        id: screenOffDelegate
+
+        readonly property var minutes: [15, 30, 60, 120, 0]
+
+        Layout.fillWidth: true
+        focus: true
+        icon.name: "video-display"
+        text: i18n("Turn the screen off")
+        model: minutes.map(m => Plan.screenOffText(m))
+        currentIndex: Math.max(0, minutes.indexOf(Plan.screenOffMinutes))
+        onActivated: index => Plan.screenOffMinutes = minutes[index]
+    }
+    BigscreenUI.SwitchDelegate {
+        Layout.fillWidth: true
+        icon.name: "system-lock-screen"
+        text: i18n("Don't lock the screen")
+        description: i18n("A locked screen needs a password typed on the TV")
+        checked: Plan.noScreenLock
+        onToggled: Plan.noScreenLock = checked
+    }
+    BigscreenUI.SwitchDelegate {
+        Layout.fillWidth: true
+        icon.name: "system-suspend"
+        text: i18n("Don't sleep while plugged in")
+        description: i18n("Most remotes can't wake a sleeping computer")
+        checked: Plan.noSleepOnPower
+        onToggled: Plan.noSleepOnPower = checked
+    }
+    BigscreenUI.SwitchDelegate {
+        Layout.fillWidth: true
+        icon.name: "preferences-system-power-management"
+        text: i18n("Only Plasma acts on idle")
+        description: i18n("Stops the system's own idle timer from acting behind Plasma's back. From the next start.")
+        checked: Plan.onlyPlasmaOnIdle
+        enabled: System.helperAvailable
+        onToggled: Plan.onlyPlasmaOnIdle = checked
+    }
+}

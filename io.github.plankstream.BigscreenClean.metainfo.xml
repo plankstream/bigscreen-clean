@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: 2026 BigScreen-Clean contributors -->
+<!-- SPDX-License-Identifier: CC0-1.0 -->
+<component type="desktop-application">
+  <id>io.github.plankstream.BigscreenClean</id>
+  <launchable type="desktop-id">io.github.plankstream.BigscreenClean.desktop</launchable>
+  <name>BigScreen-Clean</name>
+  <summary>Get a computer ready for Plasma Bigscreen</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-2.0-or-later</project_license>
+  <description>
+    <p>A first-run guide for Plasma Bigscreen, used with a TV remote. It lets Plasma Bigscreen decide when the
+    screen turns off, sets the computer up for the couch, turns off services a TV doesn't need, and hides apps
+    that can't be used with a remote. Every change is listed before it's made, and can be undone.</p>
+  </description>
+  <url type="homepage">https://github.com/plankstream/bigscreen-clean</url>
+  <url type="bugtracker">https://github.com/plankstream/bigscreen-clean/issues</url>
+  <developer id="io.github.plankstream">
+    <name>BigScreen-Clean contributors</name>
+  </developer>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-24"/>
+  </releases>
+</component>

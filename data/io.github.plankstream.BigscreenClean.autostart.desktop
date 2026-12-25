@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=BigScreen-Clean
+Comment=Opens once, the first time Plasma Bigscreen starts
+Exec=bigscreen-clean --first-run
+Icon=io.github.plankstream.BigscreenClean
+Type=Application
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=2

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!-- SPDX-FileCopyrightText: 2026 BigScreen-Clean contributors -->
+<!-- SPDX-License-Identifier: CC0-1.0 -->
+<policyconfig>
+  <vendor>BigScreen-Clean</vendor>
+  <vendor_url>https://github.com/plankstream/bigscreen-clean</vendor_url>
+  <action id="io.github.plankstream.bigscreenclean.helper">
+    <description>Change system settings for Plasma Bigscreen</description>
+    <message>Authentication is needed to change services, start-up and apps for Plasma Bigscreen</message>
+    <icon_name>io.github.plankstream.BigscreenClean</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">@HELPER_PATH@</annotate>
+  </action>
+</policyconfig>
