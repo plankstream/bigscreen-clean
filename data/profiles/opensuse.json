@@ -130,6 +130,7 @@
         "aura-browser", "org.kde.aura-browser", "org.kde.plank-player", "org.kde.plank.player",
         "firefox", "steam", "kodi", "org.jellyfin.*", "com.github.iwalton3.jellyfin-media-player",
         "com.moonlight_stream.Moonlight", "org.libretro.RetroArch", "net.retroarch.*", "tv.plex.*",
-        "com.spotify.Client", "rocks.shy.VacuumTube", "vacuumtube", "io.github.plankstream.BigscreenClean"
+        "com.spotify.Client", "rocks.shy.VacuumTube", "vacuumtube", "io.github.plankstream.BigscreenClean",
+        "tumbleweed-updater", "chameleon-updater-tv"
     ]
 }
