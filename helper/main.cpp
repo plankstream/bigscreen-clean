@@ -14,6 +14,8 @@
 //   packages-preview:PKG,...    print what removing these packages would remove, changing nothing
 //   packages-remove:PKG,...     remove them and lock them so updates don't bring them back
 //   packages-restore:PKG,...    unlock and install them again (undo)
+//   install-tv-apps:ID,...      install apps from the profile's list of TV apps, by their id there
+//   uninstall-tv-apps:ID,...    remove apps from that list again (undo)
 
 #include <QCoreApplication>
 #include <QDir>
@@ -24,6 +26,7 @@
 #include <QJsonObject>
 #include <QProcess>
 #include <QRegularExpression>
+#include <QStandardPaths>
 #include <QTextStream>
 
 #include <pwd.h>
@@ -216,6 +219,19 @@ bool runPackageCommand(const QJsonObject &profile, const QString &key, const QSt
     return run(program, command);
 }
 
+// An app from the profile's list of TV apps to install, or an empty object
+QJsonObject tvAppEntry(const QJsonObject &profile, const QString &id)
+{
+    const auto list = profile.value(u"tvAppInstalls"_s).toArray();
+    for (const auto &value : list) {
+        const QJsonObject entry = value.toObject();
+        if (entry.value(u"id"_s).toString() == id) {
+            return entry;
+        }
+    }
+    return {};
+}
+
 bool doAction(const QJsonObject &profile, const QString &action)
 {
     const QString verb = action.section(u':', 0, 0);
@@ -280,6 +296,61 @@ bool doAction(const QJsonObject &profile, const QString &action)
             return runPackageCommand(profile, u"unlock"_s, args) && runPackageCommand(profile, u"install"_s, args);
         }
         return runPackageCommand(profile, u"remove"_s, args) && runPackageCommand(profile, u"lock"_s, args);
+    }
+
+    if (verb == u"install-tv-apps"_s || verb == u"uninstall-tv-apps"_s) {
+        if (args.isEmpty()) {
+            return false;
+        }
+        static const QRegularExpression safeName(u"^[A-Za-z0-9][A-Za-z0-9+._-]*$"_s);
+        static const QRegularExpression flathubUrl(u"^https://[A-Za-z0-9.-]+/[A-Za-z0-9./_-]+\\.flatpakrepo$"_s);
+        const bool install = verb == u"install-tv-apps"_s;
+        QStringList packages;
+        QList<QJsonObject> flatpaks;
+        for (const QString &id : args) {
+            const QJsonObject entry = tvAppEntry(profile, id);
+            const QString kind = entry.value(u"kind"_s).toString();
+            if (kind == u"package"_s && safeName.match(entry.value(u"package"_s).toString()).hasMatch()) {
+                packages << entry.value(u"package"_s).toString();
+            } else if (kind == u"flatpak"_s && safeName.match(entry.value(u"app"_s).toString()).hasMatch()
+                       && safeName.match(entry.value(u"remote"_s).toString()).hasMatch()
+                       && flathubUrl.match(entry.value(u"remoteUrl"_s).toString()).hasMatch()) {
+                flatpaks << entry;
+            } else {
+                err << id << " isn't an app this tool installs" << Qt::endl;
+                return false;
+            }
+        }
+        if (install) {
+            if (!packages.isEmpty() && !runPackageCommand(profile, u"install"_s, packages)) {
+                return false;
+            }
+            if (!flatpaks.isEmpty() && !checking && QStandardPaths::findExecutable(u"flatpak"_s).isEmpty()) {
+                const QString flatpakPackage = profile.value(u"flatpakPackage"_s).toString();
+                if (!safeName.match(flatpakPackage).hasMatch() || !runPackageCommand(profile, u"install"_s, {flatpakPackage})) {
+                    err << "Flatpak couldn't be installed" << Qt::endl;
+                    return false;
+                }
+            }
+            // Flatpak takes no "--"; the names checked above can't start with a dash
+            for (const QJsonObject &entry : std::as_const(flatpaks)) {
+                const QString remote = entry.value(u"remote"_s).toString();
+                if (!run(u"flatpak"_s, {u"remote-add"_s, u"--system"_s, u"--if-not-exists"_s, remote, entry.value(u"remoteUrl"_s).toString()})
+                    || !run(u"flatpak"_s, {u"install"_s, u"--system"_s, u"--noninteractive"_s, u"-y"_s, remote, entry.value(u"app"_s).toString()})) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        if (!packages.isEmpty() && !runPackageCommand(profile, u"remove"_s, packages)) {
+            return false;
+        }
+        for (const QJsonObject &entry : std::as_const(flatpaks)) {
+            if (!run(u"flatpak"_s, {u"uninstall"_s, u"--system"_s, u"--noninteractive"_s, u"-y"_s, entry.value(u"app"_s).toString()})) {
+                return false;
+            }
+        }
+        return true;
     }
 
     err << "unknown action " << action << Qt::endl;

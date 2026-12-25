@@ -14,7 +14,7 @@ StepPage {
     id: root
 
     heading: i18n("Get this computer ready for the TV")
-    explanation: i18n("A few steps to let Plasma Bigscreen decide when the screen turns off, set things up for the couch, turn off what a TV doesn't need, and tidy the app launcher. Nothing changes until the last step, and everything can be undone.")
+    explanation: i18n("A few steps to let Plasma Bigscreen decide when the screen turns off, set things up for the couch, turn off what a TV doesn't need, tidy the app launcher and add apps made for the TV. Nothing changes until the last step, and everything can be undone.")
     nextText: i18n("Start")
     nextIcon: "go-next"
     nextEnabled: Plan.loaded

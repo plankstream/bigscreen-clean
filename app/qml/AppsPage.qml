@@ -17,7 +17,7 @@ StepPage {
     heading: i18n("Apps on the TV")
     explanation: i18n("Switched on shows the app in the Bigscreen launcher. Apps that need a mouse and keyboard are switched off; they stay installed and still show in the desktop session.")
 
-    onNext: root.window.nextStep(root.window.reviewPageComponent)
+    onNext: root.window.nextStep(root.window.tvAppsPageComponent)
 
     T.StackView.onActivated: (appRepeater.count > 0 ? appRepeater.itemAt(0) : uninstallDelegate).forceActiveFocus()
 

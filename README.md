@@ -6,13 +6,14 @@ It isn't made by KDE.
 
 ## What it does
 
-Five short steps. Nothing changes until the last one, which lists every change first. On every page, a switch that's on means that thing stays on.
+Six short steps. Nothing changes until the last one, which lists every change first. On every page, a switch that's on means that thing stays on.
 
 1. **Screen and sleep.** Plasma Bigscreen decides when the screen turns off, not the computer's own timers: dim, then off after 15 minutes to 2 hours, or never. No screen lock (a password is hard to type on a TV) and no sleeping while plugged in. On a laptop with a TV plugged in, closing the lid doesn't put it to sleep, and the laptop's own screen can turn off while the TV is connected (a small background part, `bigscreen-clean --displays`, does this with `kscreen-doctor`, and turns it back on in the desktop session).
 2. **From the couch.** Optionally start straight into Plasma Bigscreen with no sign-in screen, turn Bluetooth on at start-up so remotes reconnect, and a shortcut to Bigscreen's remote and controller settings.
 3. **Services and speed.** Turn off services a TV doesn't need, such as printing, mobile modems and waiting for the network at start-up, plus file indexing. Full performance while plugged in.
 4. **Apps on the TV.** Hide apps that need a mouse and keyboard from the Bigscreen launcher. They stay installed and still show in the desktop session. Uninstalling them is a separate choice, off by default, and shows the package manager's list before anything is removed.
-5. **Check and apply.** System changes ask for the administrator password once.
+5. **Apps for the TV.** Install apps made for the remote: Plank Stream, Aura Browser, VacuumTube (YouTube's TV screen, from Flathub) and PlankSecurity (the doorbell camera, for Home Assistant). The first three are switched on; apps already installed show as installed. Undo removes the ones it installed.
+6. **Check and apply.** System changes ask for the administrator password once.
 
 **Undo all changes** on the first page puts everything back as it was.
 

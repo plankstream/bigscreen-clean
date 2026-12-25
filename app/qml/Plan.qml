@@ -39,6 +39,11 @@ QtObject {
     property var hiddenChoices: ({})
     property bool uninstallHidden: false
 
+    // Apps for the TV to install, from the profile: [{ id, title, description, icon, recommended, installed, available }]
+    property var tvAppInstalls: []
+    // id → install it
+    property var installChoices: ({})
+
     // What the computer has now, filled in by load()
     // [{ id, title, description, recommended, units: [enabled unit names] }], only services that are on
     property var services: []
@@ -47,13 +52,15 @@ QtObject {
     property bool fileIndexingOn: false
     property bool bluetoothOn: false
     property int revision: 0
-    readonly property bool loaded: __pending === 0 && __started
+    readonly property bool loaded: __pending === 0 && __tvPending === 0 && __started
 
     // The record of the last changes, or null
     property var record: null
     readonly property bool canUndo: record !== null
 
     property int __pending: 0
+    // The TV app checks, counted apart, as each part runs its own step once its checks are done
+    property int __tvPending: 0
     property bool __started: false
 
     readonly property string bigscreenSession: "plasma-bigscreen-wayland"
@@ -88,6 +95,8 @@ QtObject {
             }
         }
 
+        loadTvAppInstalls();
+
         laptopScreenWithTv = System.readConfig("bigscreencleanrc", ["Displays"], "LaptopScreenWithTv", false);
 
         fileIndexingOn = System.readConfig("baloofilerc", ["Basic Settings"], "Indexing-Enabled", true);
@@ -108,6 +117,60 @@ QtObject {
         }
         hiddenChoices = choices;
         revision++;
+    }
+
+    // Which of the profile's TV apps are installed, and which the software sources have
+    function loadTvAppInstalls(): void {
+        const entries = (System.profile.tvAppInstalls ?? []).map(entry => ({
+            id: entry.id, title: entry.title, description: entry.description, icon: entry.icon ?? "",
+            kind: entry.kind, recommended: entry.recommended === true,
+            installed: false, available: entry.kind === "flatpak"
+        }));
+        const finish = () => {
+            root.tvAppInstalls = entries;
+            const choices = {};
+            for (const app of entries) {
+                choices[app.id] = !app.installed && app.available && (root.installChoices[app.id] ?? app.recommended);
+            }
+            root.installChoices = choices;
+            root.revision++;
+        };
+        const profileApps = System.profile.tvAppInstalls ?? [];
+        const packages = profileApps.filter(entry => entry.kind === "package").map(entry => entry.package);
+        const done = () => {
+            root.__tvPending--;
+            if (root.__tvPending === 0) {
+                finish();
+            }
+        };
+        __tvPending++;
+        // One search for every package: installed ones say so, available ones are listed too
+        System.run("zypper", ["--no-refresh", "--non-interactive", "--xmlout", "search", "--match-exact", "--type", "package", "--"].concat(packages), (code, output) => {
+            for (const entry of profileApps.filter(e => e.kind === "package")) {
+                const app = entries.find(a => a.id === entry.id);
+                const match = new RegExp(`<solvable status="([a-z-]+)" name="${entry.package.replace(/[.+]/g, "\\$&")}"`).exec(output);
+                app.available = match !== null;
+                app.installed = match !== null && match[1] === "installed";
+            }
+            done();
+        });
+        for (const entry of profileApps.filter(e => e.kind === "flatpak")) {
+            __tvPending++;
+            System.run("flatpak", ["info", entry.app], code => {
+                entries.find(a => a.id === entry.id).installed = code === 0;
+                done();
+            });
+        }
+    }
+
+    function setInstall(id: string, install: bool): void {
+        const choices = Object.assign({}, installChoices);
+        choices[id] = install;
+        installChoices = choices;
+    }
+
+    function appsToInstall(): var {
+        return tvAppInstalls.filter(app => installChoices[app.id] && !app.installed && app.available);
     }
 
     function __done(then: var): void {
@@ -183,6 +246,11 @@ QtObject {
         if (shown.length > 0) {
             lines.push(i18np("Show %1 app in the TV launcher again: %2", "Show %1 apps in the TV launcher again: %2", shown.length, __names(shown)));
         }
+        const installing = appsToInstall();
+        if (installing.length > 0) {
+            lines.push(i18np("Install %2 (this can take several minutes).", "Install %1 apps: %2 (this can take several minutes).",
+                             installing.length, installing.map(app => app.title).join(", ")));
+        }
         if (uninstallHidden && hiddenApps().length > 0) lines.push(i18n("Uninstall the hidden apps' packages (you'll see the list first)."));
         return lines;
     }
@@ -256,6 +324,8 @@ QtObject {
         if (units.length > 0) actions.push("service-disable:" + units.join(","));
         if (onlyPlasmaOnIdle) actions.push("logind-idle:on");
         if (autologin) actions.push("autologin:" + bigscreenSession);
+        const installing = appsToInstall();
+        if (installing.length > 0) actions.push("install-tv-apps:" + installing.map(app => app.id).join(","));
         return actions;
     }
 
@@ -283,7 +353,7 @@ QtObject {
     // Makes the user's changes, then the system ones; callback(error, output)
     function apply(callback: var): void {
         // Keep what was there before the first run, so Undo goes back to the computer as it was
-        const next = record ? JSON.parse(JSON.stringify(record)) : { version: 1, overlays: {}, config: [], units: [], logind: false, autologin: false, packages: [], fileIndexing: null };
+        const next = record ? JSON.parse(JSON.stringify(record)) : { version: 1, overlays: {}, config: [], units: [], logind: false, autologin: false, packages: [], fileIndexing: null, installedApps: [] };
         next.date = new Date().toISOString();
 
         for (const file of overlayFiles) {
@@ -332,6 +402,7 @@ QtObject {
             after.units = [...new Set(after.units.concat(root.unitsToDisable()))];
             after.logind = after.logind || root.onlyPlasmaOnIdle;
             after.autologin = after.autologin || root.autologin;
+            after.installedApps = [...new Set((after.installedApps ?? []).concat(root.appsToInstall().map(app => app.id)))];
             root.__saveRecord(after);
             callback("", output);
         });
@@ -387,6 +458,7 @@ QtObject {
         if (record.logind) actions.push("logind-idle:off");
         if (record.autologin) actions.push("autologin:off");
         if (record.packages.length > 0) actions.push("packages-restore:" + record.packages.join(","));
+        if ((record.installedApps ?? []).length > 0) actions.push("uninstall-tv-apps:" + record.installedApps.join(","));
 
         const finished = (error, output) => {
             if (error.length === 0) {

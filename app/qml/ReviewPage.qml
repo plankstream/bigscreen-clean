@@ -19,7 +19,7 @@ StepPage {
     property string details: ""
     property var packages: []
 
-    step: 5
+    step: 6
     heading: stage === "done" ? i18n("All set") : i18n("Check and apply")
     explanation: {
         switch (stage) {

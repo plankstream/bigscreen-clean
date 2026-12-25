@@ -41,6 +41,7 @@ BigscreenUI.ApplicationWindow {
     readonly property Component couchPageComponent: CouchPage {}
     readonly property Component servicesPageComponent: ServicesPage {}
     readonly property Component appsPageComponent: AppsPage {}
+    readonly property Component tvAppsPageComponent: TvAppsPage {}
     readonly property Component reviewPageComponent: ReviewPage {}
 
     Component.onCompleted: {

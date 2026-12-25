@@ -8,6 +8,47 @@
         "install": ["zypper", "--non-interactive", "install"],
         "owner": ["rpm", "-qf", "--queryformat", "%{NAME}\\n"]
     },
+    "flatpakPackage": "flatpak",
+    "tvAppInstalls": [
+        {
+            "id": "plank-stream",
+            "kind": "package",
+            "package": "plank-stream",
+            "icon": "io.github.plankstream.PlankStream",
+            "title": "Plank Stream",
+            "description": "Films, shows and music: your own files, and a Jellyfin server.",
+            "recommended": true
+        },
+        {
+            "id": "aura-browser",
+            "kind": "package",
+            "package": "aura-browser",
+            "icon": "org.kde.aura-browser",
+            "title": "Aura Browser",
+            "description": "KDE's web browser for the TV, used with the remote. Plasma Bigscreen opens web pages in it.",
+            "recommended": true
+        },
+        {
+            "id": "vacuumtube",
+            "kind": "flatpak",
+            "app": "rocks.shy.VacuumTube",
+            "remote": "flathub",
+            "remoteUrl": "https://dl.flathub.org/repo/flathub.flatpakrepo",
+            "icon": "rocks.shy.VacuumTube",
+            "title": "VacuumTube",
+            "description": "YouTube's own TV screen, made for a remote. From Flathub.",
+            "recommended": true
+        },
+        {
+            "id": "planksecurity",
+            "kind": "package",
+            "package": "planksecurity",
+            "icon": "io.github.plankstream.PlankSecurity",
+            "title": "PlankSecurity",
+            "description": "Shows the doorbell camera on the TV when someone rings. Needs Home Assistant.",
+            "recommended": false
+        }
+    ],
     "services": [
         {
             "id": "printing",
