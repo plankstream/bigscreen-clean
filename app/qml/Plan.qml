@@ -21,6 +21,10 @@ QtObject {
     property bool noScreenLock: true
     property bool noSleepOnPower: true
     property bool onlyPlasmaOnIdle: true
+    // Laptops with a TV plugged in: closing the lid doesn't put it to sleep, and the laptop's own screen goes off
+    readonly property bool hasLid: System.hasLid
+    property bool lidKeepsRunning: true
+    property bool laptopScreenWithTv: false
 
     // Couch
     property bool autologin: false
@@ -83,6 +87,8 @@ QtObject {
                 });
             }
         }
+
+        laptopScreenWithTv = System.readConfig("bigscreencleanrc", ["Displays"], "LaptopScreenWithTv", false);
 
         fileIndexingOn = System.readConfig("baloofilerc", ["Basic Settings"], "Indexing-Enabled", true);
         fileIndexingOff = fileIndexingOn;
@@ -155,6 +161,11 @@ QtObject {
             : i18n("The screen dims, then turns off %1 without input. Video players keep it on while playing.", screenOffText(screenOffMinutes).toLowerCase()));
         if (noScreenLock) lines.push(i18n("The screen doesn't lock, so no password is typed on the TV."));
         if (noSleepOnPower) lines.push(i18n("The computer doesn't go to sleep by itself while plugged in."));
+        if (hasLid) {
+            lines.push(lidKeepsRunning ? i18n("With a TV plugged in, closing the laptop's lid doesn't put it to sleep.")
+                                       : i18n("Closing the laptop's lid puts it to sleep, even with a TV plugged in."));
+            if (!laptopScreenWithTv) lines.push(i18n("The laptop's own screen turns off while a TV is plugged in."));
+        }
         if (performanceProfile) lines.push(i18n("Full performance while plugged in."));
         if (onlyPlasmaOnIdle) lines.push(i18n("Only Plasma acts when the computer is idle (from the next start)."));
         if (autologin) lines.push(i18n("The computer starts straight into Plasma Bigscreen as %1 (from the next start).", System.userName));
@@ -196,8 +207,12 @@ QtObject {
                 lines.push(entry("DimDisplayIdleTimeoutSec", Math.max(60, off - 60)));
             }
             if (noScreenLock) lines.push(entry("LockBeforeTurnOffDisplay", false));
-            if (noSleepOnPower) {
-                lines.push("", "[AC][SuspendAndShutdown]", entry("AutoSuspendAction", 0));
+            // Closing the lid does nothing while another screen is plugged in, on power or battery
+            for (const profile of ["AC", "Battery", "LowBattery"]) {
+                const suspend = [];
+                if (profile === "AC" && noSleepOnPower) suspend.push(entry("AutoSuspendAction", 0));
+                if (hasLid) suspend.push(entry("InhibitLidActionWhenExternalMonitorPresent", lidKeepsRunning));
+                if (suspend.length > 0) lines.push("", `[${profile}][SuspendAndShutdown]`, ...suspend);
             }
             if (performanceProfile) {
                 lines.push("", "[AC][Performance]", entry("PowerProfile", "performance"));
@@ -216,6 +231,10 @@ QtObject {
         const changes = [];
         // Plasma Bigscreen's own "Power inhibition": on keeps the screen on, off lets the timer above work
         changes.push({ file: "plasmabigscreenrc", groups: ["General"], key: "pmInhibitionEnabled", value: screenOffMinutes === 0 });
+        if (hasLid) {
+            // Read by the part that turns the laptop's screen off: true keeps it on
+            changes.push({ file: "bigscreencleanrc", groups: ["Displays"], key: "LaptopScreenWithTv", value: laptopScreenWithTv });
+        }
         if (bluetoothAtStart) {
             changes.push({ file: "bluedevilglobalrc", groups: ["Global"], key: "launchState", value: "enable" });
         }
@@ -291,6 +310,7 @@ QtObject {
         }
 
         System.reloadPowerSettings();
+        if (hasLid) System.startDisplayWatcher();
         __saveRecord(next);
 
         const actions = systemActions();

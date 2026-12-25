@@ -51,6 +51,24 @@ StepPage {
     }
     BigscreenUI.SwitchDelegate {
         Layout.fillWidth: true
+        visible: Plan.hasLid
+        icon.name: "computer-laptop"
+        text: i18n("Keep running with the lid closed")
+        description: i18n("While a TV is plugged in. Off lets closing the lid put it to sleep.")
+        checked: Plan.lidKeepsRunning
+        onToggled: Plan.lidKeepsRunning = checked
+    }
+    BigscreenUI.SwitchDelegate {
+        Layout.fillWidth: true
+        visible: Plan.hasLid
+        icon.name: "video-display"
+        text: i18n("Laptop screen with a TV plugged in")
+        description: i18n("Off turns the laptop's own screen off while a TV is plugged in, and on again when it's unplugged")
+        checked: Plan.laptopScreenWithTv
+        onToggled: Plan.laptopScreenWithTv = checked
+    }
+    BigscreenUI.SwitchDelegate {
+        Layout.fillWidth: true
         icon.name: "preferences-system-power-management"
         text: i18n("Only Plasma acts on idle")
         description: i18n("Stops the system's own idle timer from acting behind Plasma's back. From the next start.")

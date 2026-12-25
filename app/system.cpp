@@ -9,6 +9,7 @@
 #include <KSharedConfig>
 
 #include <QCollator>
+#include <QCoreApplication>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusPendingCall>
@@ -99,6 +100,17 @@ QVariantMap System::profile() const
 bool System::helperAvailable() const
 {
     return QFileInfo(QStringLiteral(HELPER_PATH)).isExecutable() && !QStandardPaths::findExecutable(u"pkexec"_s).isEmpty();
+}
+
+bool System::hasLid() const
+{
+    const QDir lids(u"/proc/acpi/button/lid"_s);
+    return lids.exists() && !lids.entryList(QDir::Dirs | QDir::NoDotAndDotDot).isEmpty();
+}
+
+void System::startDisplayWatcher()
+{
+    QProcess::startDetached(QCoreApplication::applicationFilePath(), {u"--displays"_s});
 }
 
 void System::finish(int exitCode, const QString &output, QJSValue callback)

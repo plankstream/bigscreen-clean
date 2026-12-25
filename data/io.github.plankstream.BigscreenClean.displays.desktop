@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=BigScreen-Clean screens
+Comment=Turns a laptop's screen off while a TV is plugged in, in Plasma Bigscreen
+Exec=bigscreen-clean --displays
+Icon=io.github.plankstream.BigscreenClean
+Type=Application
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=2

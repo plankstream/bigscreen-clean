@@ -23,6 +23,8 @@ class System : public QObject
     Q_PROPERTY(QVariantMap profile READ profile CONSTANT)
     // Whether the privileged helper is installed, so system changes can be made
     Q_PROPERTY(bool helperAvailable READ helperAvailable CONSTANT)
+    // Whether the computer has a lid, as laptops do
+    Q_PROPERTY(bool hasLid READ hasLid CONSTANT)
 
 public:
     explicit System(QObject *parent = nullptr);
@@ -31,6 +33,7 @@ public:
     QString userName() const;
     QVariantMap profile() const;
     bool helperAvailable() const;
+    bool hasLid() const;
 
     // Runs a program; callback(exitCode, output) where output has stdout then stderr
     Q_INVOKABLE void run(const QString &program, const QStringList &arguments, const QJSValue &callback);
@@ -54,6 +57,9 @@ public:
 
     // Asks Plasma's power management to read its settings again
     Q_INVOKABLE void reloadPowerSettings();
+
+    // Starts the part that turns a laptop's screen off while a TV is plugged in, unless it runs already
+    Q_INVOKABLE void startDisplayWatcher();
 
 private:
     QString resolve(const QString &path) const;
