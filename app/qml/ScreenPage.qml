@@ -36,18 +36,18 @@ StepPage {
     BigscreenUI.SwitchDelegate {
         Layout.fillWidth: true
         icon.name: "system-lock-screen"
-        text: i18n("Don't lock the screen")
-        description: i18n("A locked screen needs a password typed on the TV")
-        checked: Plan.noScreenLock
-        onToggled: Plan.noScreenLock = checked
+        text: i18n("Lock the screen")
+        description: i18n("A locked screen needs a password typed on the TV, so it's off")
+        checked: !Plan.noScreenLock
+        onToggled: Plan.noScreenLock = !checked
     }
     BigscreenUI.SwitchDelegate {
         Layout.fillWidth: true
         icon.name: "system-suspend"
-        text: i18n("Don't sleep while plugged in")
-        description: i18n("Most remotes can't wake a sleeping computer")
-        checked: Plan.noSleepOnPower
-        onToggled: Plan.noSleepOnPower = checked
+        text: i18n("Sleep while plugged in")
+        description: i18n("Most remotes can't wake a sleeping computer, so it's off")
+        checked: !Plan.noSleepOnPower
+        onToggled: Plan.noSleepOnPower = !checked
     }
     BigscreenUI.SwitchDelegate {
         Layout.fillWidth: true

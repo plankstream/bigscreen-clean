@@ -15,7 +15,7 @@ StepPage {
 
     step: 4
     heading: i18n("Apps on the TV")
-    explanation: i18n("Apps that need a mouse and keyboard are hidden from the Bigscreen launcher. They stay installed and still show in the desktop session.")
+    explanation: i18n("Switched on shows the app in the Bigscreen launcher. Apps that need a mouse and keyboard are switched off; they stay installed and still show in the desktop session.")
 
     onNext: root.window.nextStep(root.window.reviewPageComponent)
 

@@ -14,7 +14,7 @@ StepPage {
 
     step: 3
     heading: i18n("Services and speed")
-    explanation: i18n("Turn off what's running that a TV doesn't need. Only services that are on now are listed; switched on means it will be turned off.")
+    explanation: i18n("What's running now that a TV may not need. Switch off the ones to stop; the suggested ones are already off.")
 
     onNext: root.window.nextStep(root.window.appsPageComponent)
 
@@ -30,11 +30,11 @@ StepPage {
 
             Layout.fillWidth: true
             icon.name: "system-run"
-            text: i18nc("@option:check service name", "Turn off: %1", modelData.title)
+            text: modelData.title
             description: modelData.description
-            checked: Plan.serviceChoices[modelData.id] ?? false
+            checked: !(Plan.serviceChoices[modelData.id] ?? false)
             enabled: System.helperAvailable
-            onToggled: Plan.setService(modelData.id, checked)
+            onToggled: Plan.setService(modelData.id, !checked)
         }
     }
     BigscreenUI.SwitchDelegate {
@@ -43,10 +43,10 @@ StepPage {
         Layout.fillWidth: true
         visible: Plan.fileIndexingOn
         icon.name: "baloo"
-        text: i18n("Turn off: File indexing")
+        text: i18n("File indexing")
         description: i18n("Reads every file to make searching inside them fast. A TV rarely searches files, and the disk and processor are freed.")
-        checked: Plan.fileIndexingOff
-        onToggled: Plan.fileIndexingOff = checked
+        checked: !Plan.fileIndexingOff
+        onToggled: Plan.fileIndexingOff = !checked
     }
     BigscreenUI.SwitchDelegate {
         Layout.fillWidth: true

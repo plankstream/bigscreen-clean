@@ -6,7 +6,7 @@ It isn't made by KDE.
 
 ## What it does
 
-Five short steps. Nothing changes until the last one, which lists every change first.
+Five short steps. Nothing changes until the last one, which lists every change first. On every page, a switch that's on means that thing stays on.
 
 1. **Screen and sleep.** Plasma Bigscreen decides when the screen turns off, not the computer's own timers: dim, then off after 15 minutes to 2 hours, or never. No screen lock (a password is hard to type on a TV) and no sleeping while plugged in.
 2. **From the couch.** Optionally start straight into Plasma Bigscreen with no sign-in screen, turn Bluetooth on at start-up so remotes reconnect, and a shortcut to Bigscreen's remote and controller settings.
@@ -15,6 +15,17 @@ Five short steps. Nothing changes until the last one, which lists every change f
 5. **Check and apply.** System changes ask for the administrator password once.
 
 **Undo all changes** on the first page puts everything back as it was.
+
+## Installing on openSUSE
+
+Packages are built on the [openSUSE Build Service](https://build.opensuse.org/project/show/home:nhaas1234:PlankStream), next to Plank Stream. On Tumbleweed:
+
+```
+sudo zypper ar -f https://download.opensuse.org/repositories/home:nhaas1234:PlankStream/openSUSE_Tumbleweed/ plank-stream
+sudo zypper in bigscreen-clean
+```
+
+On Slowroll, use `openSUSE_Slowroll` in the address instead. zypper asks once to trust the repository's signing key. Sign in to Plasma Bigscreen afterwards and it opens by itself.
 
 ## How it keeps the TV and the desktop apart
 
