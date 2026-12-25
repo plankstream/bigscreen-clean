@@ -7,7 +7,6 @@
 #include <KConfig>
 #include <KConfigGroup>
 #include <KSharedConfig>
-#include <kconfig_version.h>
 
 #include <QCollator>
 #include <QDBusConnection>
@@ -28,13 +27,14 @@ using namespace Qt::StringLiterals;
 
 namespace
 {
+// sync() is deprecated from KDE Frameworks 6.33 for syncNow(), but builds made where syncNow() exists then
+// fail to start on older systems such as openSUSE Slowroll, so sync() is kept until both have it
 void syncConfig(KConfig &config)
 {
-#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
-    config.syncNow();
-#else
-    syncConfig(config);
-#endif
+    QT_WARNING_PUSH
+    QT_WARNING_DISABLE_DEPRECATED
+    config.sync();
+    QT_WARNING_POP
 }
 
 KConfigGroup nestedGroup(KConfigGroup group, const QStringList &groups)
