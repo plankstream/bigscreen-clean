@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 BigScreen-Clean contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# A tile for Disney+. See the README, "Your own streaming services".
+name: "Disney+"
+url: https://www.disneyplus.com/
+icon: disney-plus.svg

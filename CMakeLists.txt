@@ -32,9 +32,10 @@ add_subdirectory(helper)
 install(FILES data/profiles/opensuse.json DESTINATION ${KDE_INSTALL_DATADIR}/bigscreen-clean/profiles)
 install(FILES io.github.plankstream.BigscreenClean.metainfo.xml DESTINATION ${KDE_INSTALL_METAINFODIR})
 install(FILES io.github.plankstream.BigscreenClean.svg DESTINATION ${KDE_INSTALL_FULL_ICONDIR}/hicolor/scalable/apps/)
-# Name tiles for the streaming services
-file(GLOB STREAMING_ICONS data/icons/*.svg)
-install(FILES ${STREAMING_ICONS} DESTINATION ${KDE_INSTALL_FULL_ICONDIR}/hicolor/scalable/apps/)
+# The streaming services offered: one file each, and its picture. People add their own beside them
+# in ~/.local/share/bigscreen-clean/streaming.
+file(GLOB STREAMING_FILES data/streaming/*.yaml data/streaming/*.svg data/streaming/*.png)
+install(FILES ${STREAMING_FILES} DESTINATION ${KDE_INSTALL_DATADIR}/bigscreen-clean/streaming)
 install(PROGRAMS data/io.github.plankstream.BigscreenClean.desktop DESTINATION ${KDE_INSTALL_APPDIR})
 install(FILES data/io.github.plankstream.BigscreenClean.autostart.desktop DESTINATION ${KDE_INSTALL_AUTOSTARTDIR} RENAME io.github.plankstream.BigscreenClean.desktop)
 install(FILES data/io.github.plankstream.BigscreenClean.displays.desktop DESTINATION ${KDE_INSTALL_AUTOSTARTDIR})

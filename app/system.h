@@ -79,10 +79,16 @@ public:
     // Starts the part that lets only one app play at a time, unless it runs already
     Q_INVOKABLE void startMediaWatcher();
 
-    // The profile's streaming services that have a tile in the user's apps, by id
-    Q_INVOKABLE QStringList streamingTiles() const;
-    // Adds or removes the tile for one of the profile's streaming services; it opens the service's
-    // website full screen in the profile's streaming browser. False if it couldn't be done
+    // The streaming services, one YAML file each in the "bigscreen-clean/streaming" data folders (one
+    // person's own replace everyone's of the same name), as { id, title, url, picture, on }, by title.
+    // A tile whose file was taken away is listed too, with missing set, so it can be removed
+    Q_INVOKABLE QVariantList streamingServices();
+    // The folder where one person adds streaming services
+    Q_INVOKABLE QString streamingFolder() const;
+    // The streaming services that have a tile in the user's apps, by id
+    Q_INVOKABLE QStringList streamingTiles();
+    // Adds or removes the tile for a streaming service; it opens the service's website full screen in
+    // the profile's streaming browser. False if it couldn't be done
     Q_INVOKABLE bool setStreamingTile(const QString &id, bool on);
 
     // Puts apps on the Bigscreen home screen's Favorites row, after the ones there, by desktop file name
@@ -102,6 +108,11 @@ private:
     // Brings an app's entry on the Favorites row up to date with its desktop file, if it's there
     void refreshFavorite(const QString &desktopId);
     QString streamingTilePath(const QString &id) const;
+    // The picture for a service's tile: its own, copied beside the tiles, an icon name, or a name tile
+    // made from its colours
+    QString tilePicture(const QVariantMap &service) const;
+    QVariantList m_streaming;
+    bool m_streamingRead = false;
 
     QString resolve(const QString &path) const;
     void finish(int exitCode, const QString &output, QJSValue callback);

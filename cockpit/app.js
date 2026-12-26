@@ -268,12 +268,15 @@ function render() {
                     checked: choices.addToFavorites, onChange: on => set("addToFavorites", on) }));
     fill($("#streaming"), 
         ...computer.streamingServices.map(service => switchRow({
-            title: service.title, badge: service.on ? "Tile there" : null,
-            checked: choices.streamingChoices[service.id] === true, disabled: !computer.streamingPossible,
+            title: service.title, badge: service.missing ? "File taken away" : service.on ? "Tile there" : null,
+            description: service.missing ? "Switch off to remove the tile." : null,
+            checked: choices.streamingChoices[service.id] === true,
+            disabled: service.missing ? !service.on : !computer.streamingPossible && !service.on,
             onChange: on => setIn("streamingChoices", service.id, on),
         })),
         computer.streamingServices.length > 0 && !computer.streamingPossible
-            ? element("p", { class: "muted small" }, "The browser the tiles open in can't be installed here.") : null);
+            ? element("p", { class: "muted small" }, "The browser the tiles open in can't be installed here.") : null,
+        element("p", { class: "muted small" }, `To add another service, put a file for it in ${computer.streamingFolder}, as BigScreen-Clean's README describes, and reload this page.`));
 
     renderApps();
     renderSummary(status.summary, status.systemActions);

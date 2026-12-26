@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 BigScreen-Clean contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# A tile for Hulu. See the README, "Your own streaming services".
+name: "Hulu"
+url: https://www.hulu.com/
+icon: hulu.svg

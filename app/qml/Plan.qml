@@ -142,9 +142,9 @@ QtObject {
         loadTvSound();
         battery = System.batteryLimit();
 
-        const tiles = System.streamingTiles();
-        streamingServices = (System.profile.streamingServices ?? []).map(service => ({
-            id: service.id, title: service.title, icon: service.icon ?? "", on: tiles.includes(service.id)
+        // One file each in the streaming folders; a tile whose file was taken away shows too, to remove it
+        streamingServices = System.streamingServices().map(service => ({
+            id: service.id, title: service.title, icon: service.icon ?? "", on: service.on === true, missing: service.missing === true
         }));
         const streaming = {};
         for (const service of streamingServices) {
@@ -502,6 +502,7 @@ QtObject {
                 tvApps: tvAppInstalls,
                 streamingServices: streamingServices,
                 streamingPossible: streamingPossible,
+                streamingFolder: System.streamingFolder(),
                 fileIndexingOn: fileIndexingOn,
                 bluetoothOn: bluetoothOn,
                 tvSound: tvSound,

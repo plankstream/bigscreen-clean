@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: bigscreen-clean\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 12:46-0800\n"
+"POT-Creation-Date: 2026-12-26 13:22-0800\n"
 "PO-Revision-Date: 2026-12-26 20:42+0000\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
@@ -254,12 +254,12 @@ msgid_plural "After %1 hours"
 msgstr[0] "Après %1 heure"
 msgstr[1] "Après %1 heures"
 
-#: app/qml/Plan.qml:524
+#: app/qml/Plan.qml:525
 #, kde-format
 msgid "The screen stays on. Plasma Bigscreen keeps the computer awake."
 msgstr "L'écran reste allumé. Plasma Bigscreen garde l'ordinateur éveillé."
 
-#: app/qml/Plan.qml:526
+#: app/qml/Plan.qml:527
 #, kde-format
 msgid ""
 "The screen dims, then turns off after %1 minute without input. Video players "
@@ -274,7 +274,7 @@ msgstr[1] ""
 "L'écran s'assombrit, puis s'éteint après %1 minutes sans activité. Les "
 "lecteurs vidéo le gardent allumé pendant la lecture."
 
-#: app/qml/Plan.qml:528
+#: app/qml/Plan.qml:529
 #, kde-format
 msgid ""
 "The screen dims, then turns off after %1 hour without input. Video players "
@@ -289,55 +289,55 @@ msgstr[1] ""
 "L'écran s'assombrit, puis s'éteint après %1 heures sans activité. Les "
 "lecteurs vidéo le gardent allumé pendant la lecture."
 
-#: app/qml/Plan.qml:530
+#: app/qml/Plan.qml:531
 #, kde-format
 msgid "The screen doesn't lock, so no password is typed on the TV."
 msgstr ""
 "L'écran ne se verrouille pas, aucun mot de passe n'est donc saisi sur le "
 "téléviseur."
 
-#: app/qml/Plan.qml:531
+#: app/qml/Plan.qml:532
 #, kde-format
 msgid "The computer doesn't go to sleep by itself while plugged in."
 msgstr "L'ordinateur ne se met pas en veille de lui-même quand il est branché."
 
-#: app/qml/Plan.qml:533
+#: app/qml/Plan.qml:534
 #, kde-format
 msgid "Closing the laptop's lid never puts it to sleep."
 msgstr "Fermer le capot du portable ne le met jamais en veille."
 
-#: app/qml/Plan.qml:534
+#: app/qml/Plan.qml:535
 #, kde-format
 msgid "With a TV plugged in, closing the laptop's lid doesn't put it to sleep."
 msgstr ""
 "Avec un téléviseur branché, fermer le capot du portable ne le met pas en "
 "veille."
 
-#: app/qml/Plan.qml:535
+#: app/qml/Plan.qml:536
 #, kde-format
 msgid "Closing the laptop's lid puts it to sleep, even with a TV plugged in."
 msgstr ""
 "Fermer le capot du portable le met en veille, même avec un téléviseur "
 "branché."
 
-#: app/qml/Plan.qml:536
+#: app/qml/Plan.qml:537
 #, kde-format
 msgid "The laptop's own screen turns off while a TV is plugged in."
 msgstr "L'écran du portable s'éteint tant qu'un téléviseur est branché."
 
-#: app/qml/Plan.qml:538
+#: app/qml/Plan.qml:539
 #, kde-format
 msgid "Full performance while plugged in."
 msgstr "Performances maximales quand il est branché."
 
-#: app/qml/Plan.qml:539
+#: app/qml/Plan.qml:540
 #, kde-format
 msgid "Only Plasma acts when the computer is idle (from the next start)."
 msgstr ""
 "Seul Plasma agit quand l'ordinateur est inactif (à partir du prochain "
 "démarrage)."
 
-#: app/qml/Plan.qml:540
+#: app/qml/Plan.qml:541
 #, kde-format
 msgid ""
 "The computer starts straight into Plasma Bigscreen as %1 (from the next "
@@ -346,7 +346,7 @@ msgstr ""
 "L'ordinateur démarre directement dans Plasma Bigscreen en tant que %1 (à "
 "partir du prochain démarrage)."
 
-#: app/qml/Plan.qml:541
+#: app/qml/Plan.qml:542
 #, kde-format
 msgid ""
 "The battery stops charging at 80%, which slows its wear while the computer "
@@ -355,7 +355,7 @@ msgstr ""
 "La batterie cesse de charger à 80 %, ce qui ralentit son usure tant que "
 "l'ordinateur reste branché."
 
-#: app/qml/Plan.qml:542
+#: app/qml/Plan.qml:543
 #, kde-format
 msgid ""
 "Sound plays through the TV, and stays ready so short sounds aren't cut off."
@@ -363,14 +363,14 @@ msgstr ""
 "Le son passe par le téléviseur et reste prêt pour que les sons courts ne "
 "soient pas coupés."
 
-#: app/qml/Plan.qml:543
+#: app/qml/Plan.qml:544
 #, kde-format
 msgid "%1 are added from %2, so all videos play. Undo leaves them."
 msgstr ""
 "%1 sont ajoutés depuis %2, pour que toutes les vidéos soient lues. Annuler "
 "les conserve."
 
-#: app/qml/Plan.qml:544
+#: app/qml/Plan.qml:545
 #, kde-format
 msgid ""
 "Only one app plays at a time: starting to play in one pauses the others."
@@ -378,32 +378,32 @@ msgstr ""
 "Une seule application lit à la fois : lancer la lecture dans l'une met les "
 "autres en pause."
 
-#: app/qml/Plan.qml:545
+#: app/qml/Plan.qml:546
 #, kde-format
 msgid "Bluetooth turns on at start-up, so remotes and controllers reconnect."
 msgstr ""
 "Le Bluetooth s'active au démarrage, pour que les télécommandes et manettes "
 "se reconnectent."
 
-#: app/qml/Plan.qml:547
+#: app/qml/Plan.qml:548
 #, kde-format
 msgctxt "@info service name"
 msgid "Turn off: %1"
 msgstr "Désactiver : %1"
 
-#: app/qml/Plan.qml:549
+#: app/qml/Plan.qml:550
 #, kde-format
 msgid "Turn off file indexing (search inside files)."
 msgstr "Désactiver l'indexation des fichiers (recherche dans les fichiers)."
 
-#: app/qml/Plan.qml:553
+#: app/qml/Plan.qml:554
 #, kde-format
 msgid "Hide %1 app from the TV launcher: %2"
 msgid_plural "Hide %1 apps from the TV launcher: %2"
 msgstr[0] "Masquer %1 application du lanceur du téléviseur : %2"
 msgstr[1] "Masquer %1 applications du lanceur du téléviseur : %2"
 
-#: app/qml/Plan.qml:557
+#: app/qml/Plan.qml:558
 #, kde-format
 msgid "Show %1 app in the TV launcher again: %2"
 msgid_plural "Show %1 apps in the TV launcher again: %2"
@@ -412,7 +412,7 @@ msgstr[0] ""
 msgstr[1] ""
 "Afficher à nouveau %1 applications dans le lanceur du téléviseur : %2"
 
-#: app/qml/Plan.qml:561
+#: app/qml/Plan.qml:562
 #, kde-format
 msgid "Install %2 (this can take several minutes)."
 msgid_plural "Install %1 apps: %2 (this can take several minutes)."
@@ -420,17 +420,17 @@ msgstr[0] "Installer %2 (cela peut prendre plusieurs minutes)."
 msgstr[1] ""
 "Installer %1 applications : %2 (cela peut prendre plusieurs minutes)."
 
-#: app/qml/Plan.qml:566
+#: app/qml/Plan.qml:567
 #, kde-format
 msgid "Add tiles for %1. They open in Google Chrome."
 msgstr "Ajouter des tuiles pour %1. Elles s'ouvrent dans Google Chrome."
 
-#: app/qml/Plan.qml:570
+#: app/qml/Plan.qml:571
 #, kde-format
 msgid "Remove the tiles for %1."
 msgstr "Retirer les tuiles de %1."
 
-#: app/qml/Plan.qml:573
+#: app/qml/Plan.qml:574
 #, kde-format
 msgid ""
 "Put these apps on the home screen's Favorites row. They show there the next "
@@ -439,20 +439,20 @@ msgstr ""
 "Placer ces applications dans la rangée Favoris de l'écran d'accueil. Elles y "
 "apparaîtront à votre prochaine connexion."
 
-#: app/qml/Plan.qml:575
+#: app/qml/Plan.qml:576
 #, kde-format
 msgid "Uninstall the hidden apps' packages (you'll see the list first)."
 msgstr ""
 "Désinstaller les paquets des applications masquées (vous verrez la liste "
 "d'abord)."
 
-#: app/qml/Plan.qml:582
+#: app/qml/Plan.qml:583
 #, kde-format
 msgctxt "@info some app names, and a count of the rest"
 msgid "%1 and %2 more"
 msgstr "%1 et %2 de plus"
 
-#: app/qml/Plan.qml:690
+#: app/qml/Plan.qml:691
 #, kde-format
 msgid ""
 "The system part of BigScreen-Clean isn't installed, so services and start-up "
@@ -461,19 +461,19 @@ msgstr ""
 "La partie système de BigScreen-Clean n'est pas installée, les services et le "
 "démarrage n'ont donc pas été modifiés."
 
-#: app/qml/Plan.qml:695
+#: app/qml/Plan.qml:696
 #, kde-format
 msgid "The password wasn't given, so services and start-up weren't changed."
 msgstr ""
 "Le mot de passe n'a pas été fourni, les services et le démarrage n'ont donc "
 "pas été modifiés."
 
-#: app/qml/Plan.qml:696
+#: app/qml/Plan.qml:697
 #, kde-format
 msgid "Some system changes failed."
 msgstr "Certaines modifications système ont échoué."
 
-#: app/qml/Plan.qml:801
+#: app/qml/Plan.qml:802
 #, kde-format
 msgid ""
 "None of the hidden apps can be uninstalled: they're part of Plasma or the "
@@ -482,17 +482,17 @@ msgstr ""
 "Aucune des applications masquées ne peut être désinstallée : elles font "
 "partie de Plasma ou du système."
 
-#: app/qml/Plan.qml:805
+#: app/qml/Plan.qml:806
 #, kde-format
 msgid "The list couldn't be made."
 msgstr "La liste n'a pas pu être établie."
 
-#: app/qml/Plan.qml:816
+#: app/qml/Plan.qml:817
 #, kde-format
 msgid "Uninstalling failed."
 msgstr "La désinstallation a échoué."
 
-#: app/qml/Plan.qml:836
+#: app/qml/Plan.qml:837
 #, kde-format
 msgid "The system changes couldn't be undone."
 msgstr "Les modifications système n'ont pas pu être annulées."
@@ -826,17 +826,31 @@ msgstr ""
 "Ils ont besoin de Google Chrome depuis Flathub, qui ne peut pas être "
 "installé d'ici."
 
-#: app/qml/TvAppsPage.qml:103
+#: app/qml/TvAppsPage.qml:88
+#, kde-format
+msgid ""
+"To add another service, put a file for it in %1, as the README describes, "
+"and open BigScreen-Clean again."
+msgstr ""
+"Pour ajouter un autre service, placez un fichier pour lui dans %1, comme le "
+"décrit le README, puis rouvrez BigScreen-Clean."
+
+#: app/qml/TvAppsPage.qml:104
+#, kde-format
+msgid "Its file was taken away. Switch off to remove the tile."
+msgstr "Son fichier a été retiré. Désactivez pour retirer la tuile."
+
+#: app/qml/TvAppsPage.qml:105
 #, kde-format
 msgid "Has a tile. Switch off to remove it."
 msgstr "A une tuile. Désactivez pour la retirer."
 
-#: app/qml/TvAppsPage.qml:114
+#: app/qml/TvAppsPage.qml:116
 #, kde-format
 msgid "Put these on the home screen's Favorites row"
 msgstr "Placer ceux-ci dans la rangée Favoris de l'écran d'accueil"
 
-#: app/qml/TvAppsPage.qml:115
+#: app/qml/TvAppsPage.qml:117
 #, kde-format
 msgid ""
 "The apps and streaming services switched on above, first on the home screen. "
@@ -847,7 +861,7 @@ msgstr ""
 "l'écran d'accueil. Ils y apparaissent à votre prochaine connexion. Modifiez-"
 "les plus tard avec Modifier l'écran d'accueil."
 
-#: app/qml/TvAppsPage.qml:123
+#: app/qml/TvAppsPage.qml:125
 #, kde-format
 msgid ""
 "The system part of BigScreen-Clean isn't installed, so apps can't be "
@@ -997,7 +1011,7 @@ msgctxt "@info sound format"
 msgid "Dolby Digital Plus"
 msgstr "Dolby Digital Plus"
 
-#: app/system.cpp:396
+#: app/system.cpp:592
 #, kde-format
 msgid "%1 in its own full-screen window"
 msgstr "%1 dans sa propre fenêtre plein écran"

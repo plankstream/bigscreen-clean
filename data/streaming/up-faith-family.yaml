@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 BigScreen-Clean contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# A tile for UP Faith & Family. See the README, "Your own streaming services".
+name: "UP Faith & Family"
+url: https://www.upfaithandfamily.com/
+icon: up-faith-family.svg

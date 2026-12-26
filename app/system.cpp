@@ -338,26 +338,222 @@ QString System::streamingTilePath(const QString &id) const
         + u".desktop"_s;
 }
 
-QStringList System::streamingTiles() const
+namespace
+{
+// A streaming service's file: "key: value" lines, with # comments and optional quotes; the simple part
+// of YAML that a service needs
+QVariantMap readSimpleYaml(const QString &path)
+{
+    QVariantMap map;
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly) || file.size() > 64 * 1024) {
+        return map;
+    }
+    const QStringList lines = QString::fromUtf8(file.readAll()).split(u'\n');
+    for (const QString &raw : lines) {
+        const QString line = raw.trimmed();
+        if (line.isEmpty() || line.startsWith(u'#') || line == u"---"_s) {
+            continue;
+        }
+        const qsizetype colon = line.indexOf(u':');
+        if (colon <= 0) {
+            continue;
+        }
+        const QString key = line.left(colon).trimmed();
+        QString value = line.mid(colon + 1).trimmed();
+        if (value.startsWith(u'"') || value.startsWith(u'\'')) {
+            const QChar quote = value.at(0);
+            const qsizetype close = value.indexOf(quote, 1);
+            value = close > 0 ? value.mid(1, close - 1) : value.mid(1);
+        } else {
+            // A comment after the value needs a space before it, so URLs keep their #
+            const qsizetype comment = value.indexOf(u" #"_s);
+            if (comment >= 0) {
+                value = value.left(comment).trimmed();
+            }
+        }
+        map.insert(key, value);
+    }
+    return map;
+}
+
+const QString tilePrefix = u"io.github.plankstream.BigscreenClean.stream-"_s;
+// A service's id, from its file name, as it goes in the tile's name
+const QRegularExpression safeId(u"^[a-z0-9][a-z0-9-]*$"_s);
+// Only what goes in a desktop file's Exec line inside double quotes: no quotes, dollar signs, backticks or backslashes
+const QRegularExpression safeUrl(u"^https://[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9._~:/?#\\[\\]@!&'()*+,;=%-]*)?$"_s);
+const QRegularExpression safeIconName(u"^[A-Za-z0-9][A-Za-z0-9._-]*$"_s);
+const QRegularExpression safeColor(u"^#[0-9A-Fa-f]{6}$"_s);
+}
+
+QString System::streamingFolder() const
+{
+    return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/bigscreen-clean/streaming"_s;
+}
+
+QVariantList System::streamingServices()
+{
+    if (m_streamingRead) {
+        return m_streaming;
+    }
+    m_streamingRead = true;
+    QStringList folders = QStandardPaths::locateAll(QStandardPaths::GenericDataLocation, u"bigscreen-clean/streaming"_s, QStandardPaths::LocateDirectory);
+    if (qEnvironmentVariableIsSet("BIGSCREEN_CLEAN_STREAMING_DIR")) {
+        folders.append(qEnvironmentVariable("BIGSCREEN_CLEAN_STREAMING_DIR"));
+    }
+    // Everyone's first, so one person's own of the same name replace them
+    std::reverse(folders.begin(), folders.end());
+    QMap<QString, QVariantMap> byId;
+    for (const QString &folder : std::as_const(folders)) {
+        const QFileInfoList files = QDir(folder).entryInfoList({u"*.yaml"_s, u"*.yml"_s}, QDir::Files | QDir::Readable, QDir::Name);
+        for (const QFileInfo &info : files) {
+            const QString id = info.completeBaseName();
+            const QVariantMap yaml = readSimpleYaml(info.filePath());
+            // "hidden: true" in one's own file of the same name hides a service installed for everyone
+            const QString hidden = yaml.value(u"hidden"_s).toString().toLower();
+            if (hidden == u"true"_s || hidden == u"yes"_s) {
+                byId.remove(id);
+                continue;
+            }
+            const QString name = yaml.value(u"name"_s).toString().simplified();
+            const QString url = yaml.value(u"url"_s).toString();
+            if (!safeId.match(id).hasMatch() || name.isEmpty() || name.size() > 60 || !safeUrl.match(url).hasMatch()) {
+                qWarning().noquote() << "Skipping streaming service" << info.filePath() << ": it needs a name and an https:// url, and a file name of small letters, digits and -";
+                continue;
+            }
+            QVariantMap service{{u"id"_s, id}, {u"title"_s, name}, {u"url"_s, url}, {u"file"_s, info.filePath()}};
+            // The picture: a file beside it (SVG or PNG), or an icon name; without one, a name tile
+            const QString icon = yaml.value(u"icon"_s).toString();
+            const QFileInfo picture(info.dir(), icon);
+            if (!icon.isEmpty() && !icon.contains(u'/') && (icon.endsWith(u".svg"_s) || icon.endsWith(u".png"_s)) && picture.isFile()) {
+                service.insert(u"pictureFile"_s, picture.absoluteFilePath());
+            } else if (safeIconName.match(icon).hasMatch() && !icon.contains(u".svg"_s) && !icon.contains(u".png"_s)) {
+                service.insert(u"iconName"_s, icon);
+            }
+            for (const QString &key : {u"color"_s, u"background"_s}) {
+                const QString color = yaml.value(key).toString();
+                if (safeColor.match(color).hasMatch()) {
+                    service.insert(key, color);
+                }
+            }
+            byId.insert(id, service);
+        }
+    }
+
+    // Tiles there are, including ones whose file was taken away
+    const QString applications = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/applications"_s;
+    const QStringList tiles = QDir(applications).entryList({tilePrefix + u"*.desktop"_s}, QDir::Files);
+    for (const QString &tile : tiles) {
+        const QString id = tile.mid(tilePrefix.size()).chopped(8);
+        if (!byId.contains(id) && safeId.match(id).hasMatch()) {
+            const KDesktopFile desktop(applications + u'/' + tile);
+            byId.insert(id, {{u"id"_s, id}, {u"title"_s, desktop.readName()}, {u"missing"_s, true}, {u"iconName"_s, desktop.readIcon()}});
+        }
+    }
+
+    QList<QVariantMap> list = byId.values();
+    QCollator collator;
+    std::sort(list.begin(), list.end(), [&collator](const QVariantMap &a, const QVariantMap &b) {
+        return collator.compare(a.value(u"title"_s).toString(), b.value(u"title"_s).toString()) < 0;
+    });
+    for (QVariantMap &service : list) {
+        const QString id = service.value(u"id"_s).toString();
+        const QString path = streamingTilePath(id);
+        service.insert(u"on"_s, QFile::exists(path));
+        // For showing in the list: the picture's file, or the icon name
+        service.insert(u"icon"_s, service.value(u"pictureFile"_s, service.value(u"iconName"_s, u"video-television"_s)));
+        m_streaming.append(service);
+    }
+
+    // Tiles from before streaming services were files point at icons no longer installed; write them again
+    for (const QVariant &entry : std::as_const(m_streaming)) {
+        const QVariantMap service = entry.toMap();
+        const QString path = streamingTilePath(service.value(u"id"_s).toString());
+        if (service.value(u"on"_s).toBool() && !service.value(u"missing"_s).toBool()
+            && KDesktopFile(path).readIcon().startsWith(tilePrefix)) {
+            setStreamingTile(service.value(u"id"_s).toString(), true);
+        }
+    }
+    return m_streaming;
+}
+
+QStringList System::streamingTiles()
 {
     QStringList ids;
-    const QVariantList services = m_profile.value(u"streamingServices"_s).toList();
-    for (const QVariant &service : services) {
-        const QString id = service.toMap().value(u"id"_s).toString();
-        const QString path = streamingTilePath(id);
-        if (!path.isEmpty() && QFile::exists(path)) {
-            ids.append(id);
+    for (const QVariant &service : streamingServices()) {
+        if (service.toMap().value(u"on"_s).toBool()) {
+            ids.append(service.toMap().value(u"id"_s).toString());
         }
     }
     return ids;
+}
+
+QString System::tilePicture(const QVariantMap &service) const
+{
+    const QString id = service.value(u"id"_s).toString();
+    const QString folder = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/bigscreen-clean/tiles"_s;
+    QDir().mkpath(folder);
+    for (const QString &old : QDir(folder).entryList({id + u".*"_s}, QDir::Files)) {
+        QFile::remove(folder + u'/' + old);
+    }
+    const QString pictureFile = service.value(u"pictureFile"_s).toString();
+    if (!pictureFile.isEmpty()) {
+        // A copy, so the tile keeps its picture if the service's file is moved
+        const QString copy = folder + u'/' + id + u'.' + QFileInfo(pictureFile).suffix();
+        if (QFile::copy(pictureFile, copy)) {
+            return copy;
+        }
+    }
+    const QString iconName = service.value(u"iconName"_s).toString();
+    if (!iconName.isEmpty()) {
+        return iconName;
+    }
+    // A name tile: the name in the service's colour on its background, sized to fit
+    const QString name = service.value(u"title"_s).toString();
+    const QString color = service.value(u"color"_s, u"#FFFFFF"_s).toString();
+    const QString background = service.value(u"background"_s, u"#1B1E20"_s).toString();
+    // Long names go on two lines, split at the space nearest the middle
+    QStringList lines{name};
+    if (name.size() > 12) {
+        int best = -1;
+        for (int i = 0; i < name.size(); ++i) {
+            if (name.at(i) == u' ' && (best < 0 || std::abs(i - name.size() / 2) < std::abs(best - name.size() / 2))) {
+                best = i;
+            }
+        }
+        if (best > 0) {
+            lines = {name.left(best), name.mid(best + 1)};
+        }
+    }
+    qsizetype longest = 1;
+    for (const QString &line : std::as_const(lines)) {
+        longest = std::max(longest, line.size());
+    }
+    const int size = std::clamp(int(330.0 / longest), 22, 56);
+    // Still too wide at the smallest size: squeezed to the tile's width
+    const QString squeeze = longest * size * 0.62 > 216 ? u" textLength=\"216\" lengthAdjust=\"spacingAndGlyphs\""_s : QString();
+    QString text;
+    for (int i = 0; i < lines.size(); ++i) {
+        const double y = 128 + size * 0.36 + (i - (lines.size() - 1) / 2.0) * size * 1.15;
+        text += u"  <text x=\"128\" y=\"%1\" text-anchor=\"middle\" font-family=\"sans-serif\" font-weight=\"bold\" font-size=\"%2\" fill=\"%3\"%4>%5</text>\n"_s
+                    .arg(QString::number(y, 'f', 1), QString::number(size), color, squeeze, lines.at(i).toHtmlEscaped());
+    }
+    const QString svg = u"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\">\n"
+                        u"  <rect x=\"8\" y=\"8\" width=\"240\" height=\"240\" rx=\"40\" fill=\"%1\"/>\n"_s.arg(background)
+                        + text + u"</svg>\n"_s;
+    const QString made = folder + u'/' + id + u".svg"_s;
+    QSaveFile file(made);
+    if (file.open(QIODevice::WriteOnly) && file.write(svg.toUtf8()) >= 0 && file.commit()) {
+        return made;
+    }
+    return u"video-television"_s;
 }
 
 bool System::setStreamingTile(const QString &id, bool on)
 {
     const QString path = streamingTilePath(id);
     QVariantMap service;
-    const QVariantList services = m_profile.value(u"streamingServices"_s).toList();
-    for (const QVariant &entry : services) {
+    for (const QVariant &entry : std::as_const(m_streaming)) {
         if (entry.toMap().value(u"id"_s).toString() == id) {
             service = entry.toMap();
         }
@@ -369,33 +565,33 @@ bool System::setStreamingTile(const QString &id, bool on)
     bool done = true;
     if (!on) {
         done = !QFile::exists(path) || QFile::remove(path);
+        const QString tiles = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/bigscreen-clean/tiles"_s;
+        for (const QString &picture : QDir(tiles).entryList({id + u".*"_s}, QDir::Files)) {
+            QFile::remove(tiles + u'/' + picture);
+        }
     } else {
-        // Only what a desktop file can hold as it is: no field codes, quotes or line breaks
-        static const QRegularExpression safeTitle(u"^[\\w][\\w +.&'!-]*$"_s);
-        static const QRegularExpression safeUrl(u"^https://[A-Za-z0-9.-]+/[A-Za-z0-9./_-]*$"_s);
         static const QRegularExpression safeApp(u"^[A-Za-z0-9][A-Za-z0-9._-]*$"_s);
         const QString title = service.value(u"title"_s).toString();
         const QString url = service.value(u"url"_s).toString();
         const QString app = m_profile.value(u"streamingBrowser"_s).toMap().value(u"app"_s).toString();
-        if (!safeTitle.match(title).hasMatch() || !safeUrl.match(url).hasMatch() || !safeApp.match(app).hasMatch()) {
+        if (service.value(u"missing"_s).toBool() || title.isEmpty() || !safeUrl.match(url).hasMatch() || !safeApp.match(app).hasMatch()) {
             return false;
         }
-        // The service's name tile, or a plain TV
-        QString icon = service.value(u"icon"_s).toString();
-        if (!safeApp.match(icon).hasMatch()) {
-            icon = u"video-television"_s;
-        }
+        // The address goes in double quotes, with % doubled as desktop files ask
+        QString exec = url;
+        exec.replace(u'%', u"%%"_s);
+        const QString icon = tilePicture(service);
         const QString text = u"[Desktop Entry]\n"
                              u"Type=Application\n"
                              u"Name=%1\n"
                              u"Comment=%2\n"
-                             u"Exec=flatpak run %3 --app=%4 --start-fullscreen\n"
+                             u"Exec=flatpak run %3 \"--app=%4\" --start-fullscreen\n"
                              u"Icon=%6\n"
                              u"Categories=AudioVideo;Video;Player;\n"
                              u"X-BigscreenClean-Streaming=%5\n"_s.arg(title,
                                                                        i18n("%1 in its own full-screen window", title),
                                                                        app,
-                                                                       url,
+                                                                       exec,
                                                                        id,
                                                                        icon);
         QDir().mkpath(QFileInfo(path).absolutePath());

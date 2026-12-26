@@ -73,7 +73,7 @@ StepPage {
     BigscreenUI.Label {
         Layout.fillWidth: true
         Layout.topMargin: Kirigami.Units.gridUnit
-        visible: streamingRepeater.count > 0
+        visible: Plan.streamingBrowser !== null || streamingRepeater.count > 0
         text: i18n("Streaming services")
         type: BigscreenUI.Label.Section
         wrapMode: Text.Wrap
@@ -81,10 +81,11 @@ StepPage {
     BigscreenUI.Label {
         Layout.fillWidth: true
         Layout.bottomMargin: Kirigami.Units.smallSpacing
-        visible: streamingRepeater.count > 0
-        text: Plan.streamingPossible
+        visible: Plan.streamingBrowser !== null || streamingRepeater.count > 0
+        text: (Plan.streamingPossible
               ? i18n("Each one switched on gets a tile that opens the service's website full screen in Google Chrome, which is installed if it isn't already. Sign in once per service. The picture is up to about 1080p, and the websites are easiest with a mouse, an air mouse or KDE Connect.")
-              : i18n("These need Google Chrome from Flathub, which can't be installed from here.")
+              : i18n("These need Google Chrome from Flathub, which can't be installed from here."))
+              + " " + i18n("To add another service, put a file for it in %1, as the README describes, and open BigScreen-Clean again.", System.streamingFolder())
         color: Kirigami.Theme.disabledTextColor
         wrapMode: Text.Wrap
     }
@@ -100,8 +101,9 @@ StepPage {
             Layout.fillWidth: true
             icon.name: modelData.icon || "video-television"
             text: modelData.title
-            description: modelData.on ? i18n("Has a tile. Switch off to remove it.") : ""
-            enabled: modelData.on || Plan.streamingPossible
+            description: modelData.missing ? i18n("Its file was taken away. Switch off to remove the tile.")
+                       : modelData.on ? i18n("Has a tile. Switch off to remove it.") : ""
+            enabled: modelData.on || (Plan.streamingPossible && !modelData.missing)
             checked: Plan.streamingChoices[modelData.id] ?? false
             onToggled: Plan.setStreaming(modelData.id, checked)
         }

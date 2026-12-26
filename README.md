@@ -12,7 +12,7 @@ Six short steps. Nothing changes until the last one, which lists every change fi
 2. **From the couch.** Optionally start straight into Plasma Bigscreen with no sign-in screen, turn Bluetooth on at start-up so remotes reconnect, and a shortcut to Bigscreen's remote and controller settings.
 3. **Services and speed.** Turn off services a TV doesn't need, such as printing, mobile modems and waiting for the network at start-up, plus file indexing. Full performance while plugged in.
 4. **Apps on the TV.** Hide apps that need a mouse and keyboard from the Bigscreen launcher. They stay installed and still show in the desktop session. Uninstalling them is a separate choice, off by default, and shows the package manager's list before anything is removed.
-5. **Apps for the TV.** When the computer's FFmpeg can't play H.264, HEVC or Dolby Digital Plus (openSUSE's own leaves them out), a switch, on by default, adds them with the profile's command (`opi -n codecs` on openSUSE, from Packman); Undo leaves them. Install apps made for the remote: Plank Stream, Aura Browser, VacuumTube (YouTube's TV screen, from Flathub) and PlankSecurity (the doorbell camera, for Home Assistant). The first three are switched on; apps already installed show as installed. Streaming services (Netflix, Prime Video, Disney+, Hulu, HBO Max, Peacock, Apple TV, Angel Studios, UP Faith & Family, Great American Pure Flix) can each get a tile, a picture with the service's name in colors like its own, that opens the service's website full screen in Google Chrome from Flathub, which is installed when needed; the picture is up to about 1080p, and a mouse, air mouse or KDE Connect helps on those websites. A switch, on by default, puts the apps and services switched on there on the home screen's Favorites row; they show there the next time you log in. Undo removes the apps, tiles and favorites it added.
+5. **Apps for the TV.** When the computer's FFmpeg can't play H.264, HEVC or Dolby Digital Plus (openSUSE's own leaves them out), a switch, on by default, adds them with the profile's command (`opi -n codecs` on openSUSE, from Packman); Undo leaves them. Install apps made for the remote: Plank Stream, Aura Browser, VacuumTube (YouTube's TV screen, from Flathub) and PlankSecurity (the doorbell camera, for Home Assistant). The first three are switched on; apps already installed show as installed. Streaming services (Netflix, Prime Video, Disney+, Hulu, HBO Max, Peacock, Apple TV, Angel Studios, UP Faith & Family and Great American Pure Flix come with it, and you can [add your own](#your-own-streaming-services)) can each get a tile, a picture with the service's name, that opens the service's website full screen in Google Chrome from Flathub, which is installed when needed; the picture is up to about 1080p, and a mouse, air mouse or KDE Connect helps on those websites. A switch, on by default, puts the apps and services switched on there on the home screen's Favorites row; they show there the next time you log in. Undo removes the apps, tiles and favorites it added.
 6. **Check and apply.** System changes ask for the administrator password once.
 
 **Undo all changes** on the first page puts everything back as it was.
@@ -84,6 +84,36 @@ BigScreen-Clean compiles the file itself at start-up, so gettext's tools aren't 
 To share a translation, send the `.po` file or open a pull request adding it as `po/LANG/bigscreen-clean.po`. When the text changes, `po/update.sh` refreshes the template and every translation from the source.
 
 The Cockpit page stays in English for now, as Cockpit pages use Cockpit's own translations. Services' names and descriptions come from the distribution profile and are in the template too.
+
+## Your own streaming services
+
+Each streaming service is a small file, so adding one needs no programming and no new version of BigScreen-Clean:
+
+1. Make a text file named for the service, in small letters, digits and `-`, ending in `.yaml`: `tubi.yaml`, `pluto-tv.yaml`.
+2. Write the service's name and web address in it:
+
+   ```yaml
+   name: Tubi
+   url: https://tubitv.com/
+   ```
+
+3. Put it in `~/.local/share/bigscreen-clean/streaming/` (for everyone on the computer: `/usr/share/bigscreen-clean/streaming/`).
+4. Open BigScreen-Clean again. The service is on the TV apps page (and on the Cockpit page); switch it on and apply.
+
+Without a picture, BigScreen-Clean draws the tile: the name in white on dark grey. These change it:
+
+| Line | What it does |
+| --- | --- |
+| `name:` | The name on the tile and in the list. Needed; up to 60 characters. |
+| `url:` | The website the tile opens, full screen. Needed; must start with `https://`. |
+| `icon:` | A picture for the tile: an `.svg` or `.png` file in the same folder (`icon: tubi.svg`), or the name of an installed icon. A square picture looks best. |
+| `background:` | The drawn tile's background colour, as `"#RRGGBB"` (in quotes, because of the `#`). |
+| `color:` | The drawn tile's text colour, the same way. |
+| `hidden:` | `true` hides a service installed for everyone, from a file of the same name in your own folder. |
+
+Lines starting with `#` are notes and are skipped. A file of yours with the same name as an installed one replaces it, so you can change one's address or picture. A file that's wrong (no name, or an address without `https://`) is skipped. If you take a file away after its tile was made, the service stays in the list, marked, so you can switch it off and remove the tile.
+
+The services that come with BigScreen-Clean are in [`data/streaming/`](data/streaming/), as examples. To share one, open a pull request adding its file there, with a picture you made yourself rather than the service's logo.
 
 ## Licence
 
