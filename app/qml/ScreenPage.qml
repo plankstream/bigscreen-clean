@@ -49,14 +49,14 @@ StepPage {
         checked: !Plan.noSleepOnPower
         onToggled: Plan.noSleepOnPower = !checked
     }
-    BigscreenUI.SwitchDelegate {
+    BigscreenUI.ComboBoxDelegate {
         Layout.fillWidth: true
         visible: Plan.hasLid
         icon.name: "computer-laptop"
-        text: i18n("Keep running with the lid closed")
-        description: i18n("While a TV is plugged in. Off lets closing the lid put it to sleep.")
-        checked: Plan.lidKeepsRunning
-        onToggled: Plan.lidKeepsRunning = checked
+        text: i18n("Closing the lid")
+        model: [i18n("Keeps running while a TV is plugged in"), i18n("Always keeps running"), i18n("Puts it to sleep")]
+        currentIndex: Plan.lidMode
+        onActivated: index => Plan.lidMode = index
     }
     BigscreenUI.SwitchDelegate {
         Layout.fillWidth: true

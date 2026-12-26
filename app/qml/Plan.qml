@@ -23,7 +23,8 @@ QtObject {
     property bool onlyPlasmaOnIdle: true
     // Laptops with a TV plugged in: closing the lid doesn't put it to sleep, and the laptop's own screen goes off
     readonly property bool hasLid: System.hasLid
-    property bool lidKeepsRunning: true
+    // Closing the lid: 0 keeps running while a TV is plugged in, 1 always keeps running, 2 puts it to sleep
+    property int lidMode: 0
     property bool laptopScreenWithTv: false
 
     // Sound through the TV: its HDMI output chosen, and kept awake so the start of a sound isn't lost while
@@ -134,6 +135,14 @@ QtObject {
         }
         streamingChoices = streaming;
 
+        // As set before: doing nothing on the lid, or not minding another screen
+        if (Number(System.readConfig("powerdevilrc", ["AC", "SuspendAndShutdown"], "LidAction", -1)) === 0) {
+            lidMode = 1;
+        } else if (String(System.readConfig("powerdevilrc", ["AC", "SuspendAndShutdown"], "InhibitLidActionWhenExternalMonitorPresent", true)) === "false") {
+            lidMode = 2;
+        } else {
+            lidMode = 0;
+        }
         laptopScreenWithTv = System.readConfig("bigscreencleanrc", ["Displays"], "LaptopScreenWithTv", false);
 
         fileIndexingOn = System.readConfig("baloofilerc", ["Basic Settings"], "Indexing-Enabled", true);
@@ -395,8 +404,9 @@ QtObject {
         if (noScreenLock) lines.push(i18n("The screen doesn't lock, so no password is typed on the TV."));
         if (noSleepOnPower) lines.push(i18n("The computer doesn't go to sleep by itself while plugged in."));
         if (hasLid) {
-            lines.push(lidKeepsRunning ? i18n("With a TV plugged in, closing the laptop's lid doesn't put it to sleep.")
-                                       : i18n("Closing the laptop's lid puts it to sleep, even with a TV plugged in."));
+            lines.push(lidMode === 1 ? i18n("Closing the laptop's lid never puts it to sleep.")
+                     : lidMode === 0 ? i18n("With a TV plugged in, closing the laptop's lid doesn't put it to sleep.")
+                                     : i18n("Closing the laptop's lid puts it to sleep, even with a TV plugged in."));
             if (!laptopScreenWithTv) lines.push(i18n("The laptop's own screen turns off while a TV is plugged in."));
         }
         if (performanceProfile) lines.push(i18n("Full performance while plugged in."));
@@ -461,7 +471,11 @@ QtObject {
             for (const profile of ["AC", "Battery", "LowBattery"]) {
                 const suspend = [];
                 if (profile === "AC" && noSleepOnPower) suspend.push(entry("AutoSuspendAction", 0));
-                if (hasLid) suspend.push(entry("InhibitLidActionWhenExternalMonitorPresent", lidKeepsRunning));
+                if (hasLid) {
+                    suspend.push(entry("InhibitLidActionWhenExternalMonitorPresent", lidMode !== 2));
+                    // 0: do nothing, with or without a TV
+                    if (lidMode === 1) suspend.push(entry("LidAction", 0));
+                }
                 if (suspend.length > 0) lines.push("", `[${profile}][SuspendAndShutdown]`, ...suspend);
             }
             if (performanceProfile) {
