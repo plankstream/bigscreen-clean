@@ -69,6 +69,23 @@ StepPage {
     }
     BigscreenUI.SwitchDelegate {
         Layout.fillWidth: true
+        icon.name: "audio-speakers"
+        text: i18n("Sound through the TV")
+        description: {
+            if (Plan.tvSound === null) {
+                return i18n("No TV with sound is plugged into HDMI now");
+            }
+            if (Plan.tvSoundDone) {
+                return i18n("Already so");
+            }
+            return i18n("Plays sound on the TV over HDMI, and keeps it ready so short sounds and the start of videos aren't cut off");
+        }
+        checked: Plan.tvSound !== null && (Plan.tvSoundOn || Plan.tvSoundDone)
+        enabled: Plan.tvSound !== null && !Plan.tvSoundDone
+        onToggled: Plan.tvSoundOn = checked
+    }
+    BigscreenUI.SwitchDelegate {
+        Layout.fillWidth: true
         icon.name: "preferences-system-power-management"
         text: i18n("Only Plasma acts on idle")
         description: i18n("Stops the system's own idle timer from acting behind Plasma's back. From the next start.")

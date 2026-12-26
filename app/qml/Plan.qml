@@ -26,6 +26,15 @@ QtObject {
     property bool lidKeepsRunning: true
     property bool laptopScreenWithTv: false
 
+    // Sound through the TV: its HDMI output chosen, and kept awake so the start of a sound isn't lost while
+    // the TV picks it up. Found by load(): { card, profile, port, current, defaultSink, sinkOn } or null with no TV
+    property var tvSound: null
+    property bool tvSoundOn: true
+    // Already so: the HDMI output in use and kept awake
+    readonly property bool tvSoundDone: tvSound !== null && tvSound.profile === tvSound.current && tvSound.sinkOn
+                                        && System.readText(tvSoundConf) !== null
+    readonly property string tvSoundConf: "config/wireplumber/wireplumber.conf.d/51-bigscreen-clean-hdmi.conf"
+
     // Couch
     property bool autologin: false
     property bool bluetoothAtStart: true
@@ -113,6 +122,7 @@ QtObject {
         }
 
         loadTvAppInstalls();
+        loadTvSound();
 
         const tiles = System.streamingTiles();
         streamingServices = (System.profile.streamingServices ?? []).map(service => ({
@@ -144,6 +154,98 @@ QtObject {
         }
         hiddenChoices = choices;
         revision++;
+    }
+
+    // A sound card with a TV (or another screen with sound) on one of its HDMI outputs, and the profile that
+    // plays there: stereo, keeping the microphone input the card has now
+    function loadTvSound(): void {
+        __pending++;
+        System.run("pactl", ["-f", "json", "list", "cards"], (code, output) => {
+            let found = null;
+            try {
+                for (const card of (code === 0 ? JSON.parse(output) : [])) {
+                    const input = (card.active_profile.match(/\+(input:.*)$/) ?? card.active_profile.match(/^(input:.*)$/) ?? [])[1] ?? "";
+                    for (const [portName, port] of Object.entries(card.ports ?? {})) {
+                        if (port.type !== "HDMI" || port.availability !== "available") {
+                            continue;
+                        }
+                        const stereo = port.profiles.filter(name => /^output:hdmi-stereo(-extra\d+)?(\+|$)/.test(name) && card.profiles[name]?.available);
+                        const profile = stereo.find(name => input.length > 0 && name.endsWith("+" + input))
+                                     ?? stereo.find(name => name.includes("+input:"))
+                                     ?? stereo[0];
+                        if (profile && !found) {
+                            found = { card: card.name, profile: profile, port: portName, current: card.active_profile, defaultSink: "", sinkOn: false };
+                        }
+                    }
+                }
+            } catch (error) {
+                console.warn("Sound cards couldn't be read:", error);
+            }
+            if (!found) {
+                root.tvSound = null;
+                __done(() => {});
+                return;
+            }
+            // Whether the default output is the TV's already
+            System.run("pactl", ["get-default-sink"], (code, sinkName) => {
+                found.defaultSink = code === 0 ? sinkName.trim() : "";
+                root.__tvSink(found.card, found.port, sink => {
+                    found.sinkOn = sink !== "" && sink === found.defaultSink;
+                    root.tvSound = found;
+                    __done(() => {});
+                });
+            });
+        });
+    }
+
+    // The output for a card's port, once its profile is in use: callback(name, or "")
+    function __tvSink(card: string, port: string, callback: var): void {
+        System.run("pactl", ["-f", "json", "list", "sinks"], (code, output) => {
+            let name = "";
+            try {
+                for (const sink of (code === 0 ? JSON.parse(output) : [])) {
+                    if (sink.properties?.["device.name"] === card && (sink.ports ?? []).some(p => p.name === port)) {
+                        name = sink.name;
+                    }
+                }
+            } catch (error) {
+                console.warn("Sound outputs couldn't be read:", error);
+            }
+            callback(name);
+        });
+    }
+
+    // Uses a card's profile and makes its output for the port the default; the sound server remembers both.
+    // The session manager starts again first, to read the setting that keeps HDMI awake.
+    function __useSound(card: string, profile: string, port: string, sink: string): void {
+        System.run("systemctl", ["--user", "restart", "wireplumber"], () => {
+            System.run("sleep", ["3"], () => {
+                System.run("pactl", ["set-card-profile", card, profile], () => {
+                    const setDefault = name => {
+                        if (name.length > 0) System.run("pactl", ["set-default-sink", name], () => {});
+                    };
+                    if (sink.length > 0) {
+                        setDefault(sink);
+                    } else {
+                        root.__tvSink(card, port, setDefault);
+                    }
+                });
+            });
+        });
+    }
+
+    function tvSoundText(): string {
+        return [
+            "# Written by BigScreen-Clean: HDMI sound stays ready. A TV takes a moment to pick up sound after",
+            "# the output wakes, which cuts off short sounds and the start of longer ones.",
+            "monitor.alsa.rules = [",
+            "  {",
+            "    matches = [ { node.name = \"~alsa_output.*hdmi.*\" } ]",
+            "    actions = { update-props = { session.suspend-timeout-seconds = 0 } }",
+            "  }",
+            "]",
+            ""
+        ].join("\n");
     }
 
     // Which of the profile's TV apps are installed, and which the software sources have
@@ -300,6 +402,7 @@ QtObject {
         if (performanceProfile) lines.push(i18n("Full performance while plugged in."));
         if (onlyPlasmaOnIdle) lines.push(i18n("Only Plasma acts when the computer is idle (from the next start)."));
         if (autologin) lines.push(i18n("The computer starts straight into Plasma Bigscreen as %1 (from the next start).", System.userName));
+        if (tvSoundOn && tvSound !== null && !tvSoundDone) lines.push(i18n("Sound plays through the TV, and stays ready so short sounds aren't cut off."));
         if (bluetoothAtStart && !bluetoothOn) lines.push(i18n("Bluetooth turns on at start-up, so remotes and controllers reconnect."));
         for (const s of services.filter(s => serviceChoices[s.id])) {
             lines.push(i18nc("@info service name", "Turn off: %1", s.title));
@@ -473,6 +576,15 @@ QtObject {
             next.favorites = (next.favorites ?? []).filter(id => !removedTiles.includes(id));
         }
 
+        // Sound through the TV: what it was is kept the first time
+        if (tvSoundOn && tvSound !== null && !tvSoundDone) {
+            if (!next.sound) {
+                next.sound = { card: tvSound.card, profile: tvSound.current, sink: tvSound.defaultSink, conf: System.readText(tvSoundConf) };
+            }
+            System.writeText(tvSoundConf, tvSoundText());
+            __useSound(tvSound.card, tvSound.profile, tvSound.port, "");
+        }
+
         if (fileIndexingOff && fileIndexingOn) {
             if (next.fileIndexing === null) next.fileIndexing = true;
             System.run("balooctl6", ["disable"], () => {});
@@ -555,6 +667,10 @@ QtObject {
             System.run("balooctl6", ["enable"], () => {});
         }
         System.reloadPowerSettings();
+        if (record.sound) {
+            System.writeText(tvSoundConf, record.sound.conf);
+            __useSound(record.sound.card, record.sound.profile, "", record.sound.sink);
+        }
         for (const id of record.streamingTiles ?? []) {
             System.setStreamingTile(id, false);
         }
