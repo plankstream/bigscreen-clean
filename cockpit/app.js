@@ -248,6 +248,15 @@ function render() {
 
     // Apps for the TV
     fill($("#tvapps"), 
+        computer.codecsPossible ? switchRow({
+            title: "Video codecs",
+            description: computer.codecsMissing.length === 0 ? "Installed"
+                : `Adds ${computer.codecsMissing.join(", ")} from ${computer.codecsSource}, which many videos and the media server need. Undo leaves them.`,
+            badge: computer.codecsMissing.length === 0 ? "Installed" : null,
+            checked: computer.codecsMissing.length === 0 || choices.codecsOn,
+            disabled: computer.codecsMissing.length === 0 || !status.helperAvailable,
+            onChange: on => set("codecsOn", on),
+        }) : null,
         ...computer.tvApps.filter(app => !app.hidden).map(app => switchRow({
             title: app.title, description: app.description,
             badge: app.installed ? "Installed" : null,

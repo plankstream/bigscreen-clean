@@ -20,12 +20,14 @@
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLibraryInfo>
 #include <QProcess>
 #include <QRegularExpression>
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <QTextStream>
 
+#include <dlfcn.h>
 #include <pwd.h>
 #include <unistd.h>
 
@@ -127,6 +129,33 @@ QVariantMap System::batteryLimit() const
                 {u"kept"_s, QFile::exists(u"/etc/udev/rules.d/90-bigscreen-clean-battery.rules"_s)}};
     }
     return {{u"supported"_s, false}, {u"limit"_s, 0}, {u"kept"_s, false}};
+}
+
+QStringList System::missingCodecs() const
+{
+    const QList<std::pair<const char *, QString>> wanted = {
+        {"h264", i18nc("@info video format", "H.264")},
+        {"hevc", i18nc("@info video format", "HEVC (H.265)")},
+        {"eac3", i18nc("@info sound format", "Dolby Digital Plus")},
+    };
+    // Loading Qt's FFmpeg plugin brings in the libavcodec it uses, as several can be installed side by side
+    const QString plugin = QLibraryInfo::path(QLibraryInfo::PluginsPath) + u"/multimedia/libffmpegmediaplugin.so"_s;
+    dlopen(QFile::encodeName(plugin).constData(), RTLD_LAZY | RTLD_LOCAL);
+    void *library = nullptr;
+    for (int flags : {RTLD_NOLOAD, 0}) {
+        for (int major = 64; major >= 58 && !library; --major) {
+            library = dlopen(QByteArray("libavcodec.so." + QByteArray::number(major)).constData(), RTLD_LAZY | RTLD_LOCAL | flags);
+        }
+    }
+    using FindDecoder = const void *(*)(const char *);
+    const auto find = library ? reinterpret_cast<FindDecoder>(dlsym(library, "avcodec_find_decoder_by_name")) : nullptr;
+    QStringList missing;
+    for (const auto &[decoder, name] : wanted) {
+        if (!find || !find(decoder)) {
+            missing << name;
+        }
+    }
+    return missing;
 }
 
 void System::startDisplayWatcher()

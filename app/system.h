@@ -70,6 +70,9 @@ public:
     // A battery that can stop charging at a limit: { supported, limit (now, in percent), kept (set again at
     // each start-up by BigScreen-Clean's rule) }
     Q_INVOKABLE QVariantMap batteryLimit() const;
+    // Common video and sound formats the media players can't play, by name for people; FFmpeg's own
+    // decoders are looked up in the FFmpeg that Qt's media plugin uses
+    Q_INVOKABLE QStringList missingCodecs() const;
 
     // Starts the part that turns a laptop's screen off while a TV is plugged in, unless it runs already
     Q_INVOKABLE void startDisplayWatcher();

@@ -29,6 +29,21 @@ StepPage {
         root.nextButton.forceActiveFocus();
     }
 
+    // Formats the distribution leaves out, which many videos need
+    BigscreenUI.SwitchDelegate {
+        Layout.fillWidth: true
+        visible: Plan.codecsPossible
+        icon.name: "video-x-generic"
+        text: i18n("Video codecs")
+        description: Plan.codecsMissing.length === 0
+            ? i18n("Installed")
+            : i18n("Adds %1 from %2, which many videos and the media server need. Undo leaves them.",
+                   Plan.codecsMissing.join(", "), System.profile.codecs?.source ?? "")
+        enabled: System.helperAvailable && Plan.codecsMissing.length > 0
+        checked: Plan.codecsMissing.length === 0 || Plan.codecsOn
+        onToggled: Plan.codecsOn = checked
+    }
+
     Repeater {
         id: installRepeater
 

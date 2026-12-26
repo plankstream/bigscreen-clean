@@ -20,6 +20,8 @@
 //   uninstall-tv-apps:ID,...    remove apps from that list again (undo)
 //   battery-limit:80|off        stop batteries charging at 80% (now, and at each start-up through a udev
 //                               rule), or charge them full again (undo)
+//   codecs:install              add the media formats the distribution leaves out, with the profile's
+//                               command for it, installing its tool first if need be (not undone)
 
 #include <QCoreApplication>
 #include <QDir>
@@ -351,6 +353,24 @@ bool doAction(const QJsonObject &profile, const QString &action)
             }
         }
         return true;
+    }
+
+    if (verb == u"codecs"_s) {
+        const QJsonObject codecs = profile.value(u"codecs"_s).toObject();
+        QStringList command;
+        for (const auto &part : codecs.value(u"command"_s).toArray()) {
+            command << part.toString();
+        }
+        if (args != QStringList{u"install"_s} || command.isEmpty()) {
+            return false;
+        }
+        const QString tool = codecs.value(u"package"_s).toString();
+        if (QStandardPaths::findExecutable(command.first()).isEmpty() && (tool.isEmpty() || !runPackageCommand(profile, u"install"_s, {tool}))) {
+            err << command.first() << " isn't installed" << Qt::endl;
+            return false;
+        }
+        const QString program = command.takeFirst();
+        return run(program, command);
     }
 
     if (verb == u"packages-preview"_s || verb == u"packages-remove"_s || verb == u"packages-restore"_s) {

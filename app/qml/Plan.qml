@@ -30,6 +30,12 @@ QtObject {
     // Only one app plays at a time: one starting to play pauses the others
     property bool onePlayerAtATime: true
 
+    // Common formats the media players can't play (by name), and whether to add them, with the profile's command
+    property var codecsMissing: []
+    property bool codecsOn: true
+    readonly property bool codecsPossible: (System.profile.codecs?.command ?? []).length > 0
+    readonly property bool codecsToInstall: codecsOn && codecsPossible && codecsMissing.length > 0
+
     // Sound through the TV: its HDMI output chosen, and kept awake so the start of a sound isn't lost while
     // the TV picks it up. Found by load(): { card, profile, port, current, defaultSink, sinkOn } or null with no TV
     property var tvSound: null
@@ -166,6 +172,7 @@ QtObject {
         }
         laptopScreenWithTv = System.readConfig("bigscreencleanrc", ["Displays"], "LaptopScreenWithTv", false);
         onePlayerAtATime = System.readConfig("bigscreencleanrc", ["Media"], "OnePlayerAtATime", true);
+        codecsMissing = System.missingCodecs();
 
         fileIndexingOn = System.readConfig("baloofilerc", ["Basic Settings"], "Indexing-Enabled", true);
         fileIndexingOff = fileIndexingOn;
@@ -442,7 +449,7 @@ QtObject {
 
     // The choices that can be made, by name, as setChoices() takes them
     readonly property var choiceNames: ["screenOffMinutes", "noScreenLock", "noSleepOnPower", "onlyPlasmaOnIdle", "lidMode",
-        "laptopScreenWithTv", "onePlayerAtATime", "tvSoundOn", "batteryLimitOn", "autologin", "bluetoothAtStart", "serviceChoices", "fileIndexingOff",
+        "laptopScreenWithTv", "onePlayerAtATime", "codecsOn", "tvSoundOn", "batteryLimitOn", "autologin", "bluetoothAtStart", "serviceChoices", "fileIndexingOff",
         "performanceProfile", "hiddenChoices", "installChoices", "streamingChoices", "addToFavorites"]
 
     // Sets choices from an object such as status().choices gives; names it doesn't know are left out
@@ -495,7 +502,10 @@ QtObject {
                 tvSound: tvSound,
                 tvSoundDone: tvSoundDone,
                 battery: battery,
-                batteryLimitDone: batteryLimitDone
+                batteryLimitDone: batteryLimitDone,
+                codecsMissing: codecsMissing,
+                codecsPossible: codecsPossible,
+                codecsSource: System.profile.codecs?.source ?? ""
             },
             summary: summary(),
             systemActions: systemActions()
@@ -521,6 +531,7 @@ QtObject {
         if (autologin) lines.push(i18n("The computer starts straight into Plasma Bigscreen as %1 (from the next start).", System.userName));
         if (batteryLimitToSet) lines.push(i18n("The battery stops charging at 80%, which slows its wear while the computer stays plugged in."));
         if (tvSoundOn && tvSound !== null && !tvSoundDone) lines.push(i18n("Sound plays through the TV, and stays ready so short sounds aren't cut off."));
+        if (codecsToInstall) lines.push(i18n("%1 are added from %2, so all videos play. Undo leaves them.", codecsMissing.join(", "), System.profile.codecs?.source ?? ""));
         if (onePlayerAtATime) lines.push(i18n("Only one app plays at a time: starting to play in one pauses the others."));
         if (bluetoothAtStart && !bluetoothOn) lines.push(i18n("Bluetooth turns on at start-up, so remotes and controllers reconnect."));
         for (const s of services.filter(s => serviceChoices[s.id])) {
@@ -634,6 +645,7 @@ QtObject {
         const installing = appsToInstall();
         if (installing.length > 0) actions.push("install-tv-apps:" + installing.map(app => app.id).join(","));
         if (batteryLimitToSet) actions.push("battery-limit:80");
+        if (codecsToInstall) actions.push("codecs:install");
         return actions;
     }
 

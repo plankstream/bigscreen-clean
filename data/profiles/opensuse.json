@@ -8,6 +8,7 @@
         "install": ["zypper", "--non-interactive", "install"],
         "owner": ["rpm", "-qf", "--queryformat", "%{NAME}\\n"]
     },
+    "codecs": { "command": ["opi", "-n", "codecs"], "package": "opi", "source": "Packman" },
     "flatpakPackage": "flatpak",
     "tvAppInstalls": [
         {
