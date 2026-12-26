@@ -27,6 +27,9 @@ QtObject {
     property int lidMode: 0
     property bool laptopScreenWithTv: false
 
+    // Only one app plays at a time: one starting to play pauses the others
+    property bool onePlayerAtATime: true
+
     // Sound through the TV: its HDMI output chosen, and kept awake so the start of a sound isn't lost while
     // the TV picks it up. Found by load(): { card, profile, port, current, defaultSink, sinkOn } or null with no TV
     property var tvSound: null
@@ -162,6 +165,7 @@ QtObject {
             autologin = record.autologin === true;
         }
         laptopScreenWithTv = System.readConfig("bigscreencleanrc", ["Displays"], "LaptopScreenWithTv", false);
+        onePlayerAtATime = System.readConfig("bigscreencleanrc", ["Media"], "OnePlayerAtATime", true);
 
         fileIndexingOn = System.readConfig("baloofilerc", ["Basic Settings"], "Indexing-Enabled", true);
         fileIndexingOff = fileIndexingOn;
@@ -438,7 +442,7 @@ QtObject {
 
     // The choices that can be made, by name, as setChoices() takes them
     readonly property var choiceNames: ["screenOffMinutes", "noScreenLock", "noSleepOnPower", "onlyPlasmaOnIdle", "lidMode",
-        "laptopScreenWithTv", "tvSoundOn", "batteryLimitOn", "autologin", "bluetoothAtStart", "serviceChoices", "fileIndexingOff",
+        "laptopScreenWithTv", "onePlayerAtATime", "tvSoundOn", "batteryLimitOn", "autologin", "bluetoothAtStart", "serviceChoices", "fileIndexingOff",
         "performanceProfile", "hiddenChoices", "installChoices", "streamingChoices", "addToFavorites"]
 
     // Sets choices from an object such as status().choices gives; names it doesn't know are left out
@@ -517,6 +521,7 @@ QtObject {
         if (autologin) lines.push(i18n("The computer starts straight into Plasma Bigscreen as %1 (from the next start).", System.userName));
         if (batteryLimitToSet) lines.push(i18n("The battery stops charging at 80%, which slows its wear while the computer stays plugged in."));
         if (tvSoundOn && tvSound !== null && !tvSoundDone) lines.push(i18n("Sound plays through the TV, and stays ready so short sounds aren't cut off."));
+        if (onePlayerAtATime) lines.push(i18n("Only one app plays at a time: starting to play in one pauses the others."));
         if (bluetoothAtStart && !bluetoothOn) lines.push(i18n("Bluetooth turns on at start-up, so remotes and controllers reconnect."));
         for (const s of services.filter(s => serviceChoices[s.id])) {
             lines.push(i18nc("@info service name", "Turn off: %1", s.title));
@@ -603,6 +608,8 @@ QtObject {
             // Read by the part that turns the laptop's screen off: true keeps it on
             changes.push({ file: "bigscreencleanrc", groups: ["Displays"], key: "LaptopScreenWithTv", value: laptopScreenWithTv });
         }
+        // Read by the part that pauses other apps: true lets only one play
+        changes.push({ file: "bigscreencleanrc", groups: ["Media"], key: "OnePlayerAtATime", value: onePlayerAtATime });
         if (bluetoothAtStart) {
             changes.push({ file: "bluedevilglobalrc", groups: ["Global"], key: "launchState", value: "enable" });
         }
@@ -756,6 +763,8 @@ QtObject {
 
         System.reloadPowerSettings();
         if (hasLid) System.startDisplayWatcher();
+        // From Cockpit it starts at the next sign-in to Plasma Bigscreen
+        if (onePlayerAtATime && System.bigscreenSession) System.startMediaWatcher();
         __saveRecord(next);
         // Apps there now go on the Favorites row at once; ones being installed once they are (missing ones are skipped)
         __favoritesWanted = favoritesToAdd();

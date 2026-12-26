@@ -73,6 +73,8 @@ public:
 
     // Starts the part that turns a laptop's screen off while a TV is plugged in, unless it runs already
     Q_INVOKABLE void startDisplayWatcher();
+    // Starts the part that lets only one app play at a time, unless it runs already
+    Q_INVOKABLE void startMediaWatcher();
 
     // The profile's streaming services that have a tile in the user's apps, by id
     Q_INVOKABLE QStringList streamingTiles() const;

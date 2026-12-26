@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=BigScreen-Clean media
+Comment=Lets only one app play at a time, in Plasma Bigscreen
+Exec=bigscreen-clean --media
+Icon=io.github.plankstream.BigscreenClean
+Type=Application
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=2

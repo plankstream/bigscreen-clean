@@ -134,6 +134,11 @@ void System::startDisplayWatcher()
     QProcess::startDetached(QCoreApplication::applicationFilePath(), {u"--displays"_s});
 }
 
+void System::startMediaWatcher()
+{
+    QProcess::startDetached(QCoreApplication::applicationFilePath(), {u"--media"_s});
+}
+
 void System::finish(int exitCode, const QString &output, QJSValue callback)
 {
     if (callback.isCallable()) {

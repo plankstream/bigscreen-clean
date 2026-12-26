@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "displaywatcher.h"
+#include "mediawatcher.h"
 
 #include <KAboutData>
 #include <KLocalizedQmlContext>
@@ -83,6 +84,8 @@ int main(int argc, char *argv[])
     parser.addOption(firstRun);
     const QCommandLineOption displays(u"displays"_s, i18n("Stay in the background, turning a laptop's screen off while a TV is plugged in"));
     parser.addOption(displays);
+    const QCommandLineOption media(u"media"_s, i18n("Stay in the background, pausing other apps when one starts playing, in Plasma Bigscreen"));
+    parser.addOption(media);
     const QCommandLineOption statusPlain(u"status"_s, i18n("Print the choices, what this computer has now and what applying would do, as JSON"));
     const QCommandLineOption apply(u"apply"_s, i18n("Apply the choices in FILE (- for standard input), as JSON like --status prints"), u"FILE"_s);
     const QCommandLineOption systemDone(u"system-done"_s, i18n("Note in the record, for Undo, that the system actions in FILE (a JSON list) were done"), u"FILE"_s);
@@ -139,6 +142,17 @@ int main(int argc, char *argv[])
         if (!watcher.needed()) {
             return 0;
         }
+        return application.exec();
+    }
+
+    if (parser.isSet(media)) {
+        // One at a time, and only while the choice is on; it quits by itself once it's turned off
+        QLockFile lock(QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation) + u"/bigscreen-clean-media.lock"_s);
+        lock.setStaleLockTime(0);
+        if (!bigscreenSession || !MediaWatcher::wanted() || !lock.tryLock()) {
+            return 0;
+        }
+        MediaWatcher watcher;
         return application.exec();
     }
 

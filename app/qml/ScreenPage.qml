@@ -97,6 +97,14 @@ StepPage {
     }
     BigscreenUI.SwitchDelegate {
         Layout.fillWidth: true
+        icon.name: "media-playback-pause"
+        text: i18n("Only one app plays at a time")
+        description: i18n("Starting a video or music in one app pauses the others, so two don't play over each other")
+        checked: Plan.onePlayerAtATime
+        onToggled: Plan.onePlayerAtATime = checked
+    }
+    BigscreenUI.SwitchDelegate {
+        Layout.fillWidth: true
         icon.name: "preferences-system-power-management"
         text: i18n("Only Plasma acts on idle")
         description: i18n("Stops the system's own idle timer from acting behind Plasma's back. From the next start.")

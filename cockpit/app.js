@@ -218,6 +218,9 @@ function render() {
             disabled: computer.tvSound === null || computer.tvSoundDone,
             onChange: on => set("tvSoundOn", on),
         }),
+        switchRow({ title: "Only one app plays at a time",
+                    description: "Starting a video or music in one app pauses the others. From the next sign-in when set here.",
+                    checked: choices.onePlayerAtATime, onChange: on => set("onePlayerAtATime", on) }),
         switchRow({ title: "Only Plasma acts on idle", description: "Stops the system's own idle timer from acting behind Plasma's back. From the next start.",
                     checked: choices.onlyPlasmaOnIdle, disabled: !status.helperAvailable, onChange: on => set("onlyPlasmaOnIdle", on) }));
 

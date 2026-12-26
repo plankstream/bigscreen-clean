@@ -38,6 +38,7 @@ install(FILES ${STREAMING_ICONS} DESTINATION ${KDE_INSTALL_FULL_ICONDIR}/hicolor
 install(PROGRAMS data/io.github.plankstream.BigscreenClean.desktop DESTINATION ${KDE_INSTALL_APPDIR})
 install(FILES data/io.github.plankstream.BigscreenClean.autostart.desktop DESTINATION ${KDE_INSTALL_AUTOSTARTDIR} RENAME io.github.plankstream.BigscreenClean.desktop)
 install(FILES data/io.github.plankstream.BigscreenClean.displays.desktop DESTINATION ${KDE_INSTALL_AUTOSTARTDIR})
+install(FILES data/io.github.plankstream.BigscreenClean.media.desktop DESTINATION ${KDE_INSTALL_AUTOSTARTDIR})
 configure_file(data/io.github.plankstream.bigscreenclean.policy.in ${CMAKE_CURRENT_BINARY_DIR}/io.github.plankstream.bigscreenclean.policy @ONLY)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/io.github.plankstream.bigscreenclean.policy DESTINATION ${KDE_INSTALL_DATADIR}/polkit-1/actions)
 

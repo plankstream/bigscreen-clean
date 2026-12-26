@@ -2,6 +2,8 @@ qt_add_executable(bigscreen-clean
     main.cpp
     displaywatcher.cpp
     displaywatcher.h
+    mediawatcher.cpp
+    mediawatcher.h
     system.cpp
     system.h
 )
