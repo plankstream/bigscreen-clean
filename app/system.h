@@ -58,6 +58,10 @@ public:
     // Asks Plasma's power management to read its settings again
     Q_INVOKABLE void reloadPowerSettings();
 
+    // A battery that can stop charging at a limit: { supported, limit (now, in percent), kept (set again at
+    // each start-up by BigScreen-Clean's rule) }
+    Q_INVOKABLE QVariantMap batteryLimit() const;
+
     // Starts the part that turns a laptop's screen off while a TV is plugged in, unless it runs already
     Q_INVOKABLE void startDisplayWatcher();
 

@@ -69,6 +69,17 @@ StepPage {
     }
     BigscreenUI.SwitchDelegate {
         Layout.fillWidth: true
+        visible: Plan.battery.supported
+        icon.name: "battery-080"
+        text: i18n("Battery: stop charging at 80%")
+        description: Plan.batteryLimitDone ? i18n("Already so")
+            : i18n("Plugged in all the time, a battery kept full wears out fastest. Now it charges to %1%.", Plan.battery.limit)
+        checked: Plan.batteryLimitOn || Plan.batteryLimitDone
+        enabled: !Plan.batteryLimitDone && System.helperAvailable
+        onToggled: Plan.batteryLimitOn = checked
+    }
+    BigscreenUI.SwitchDelegate {
+        Layout.fillWidth: true
         icon.name: "audio-speakers"
         text: i18n("Sound through the TV")
         description: {

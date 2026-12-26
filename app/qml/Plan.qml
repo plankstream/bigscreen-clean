@@ -36,6 +36,12 @@ QtObject {
                                         && System.readText(tvSoundConf) !== null
     readonly property string tvSoundConf: "config/wireplumber/wireplumber.conf.d/51-bigscreen-clean-hdmi.conf"
 
+    // Batteries that can stop charging at a limit do so at 80%, as a TV computer stays plugged in
+    property var battery: ({ supported: false, limit: 0, kept: false })
+    property bool batteryLimitOn: true
+    readonly property bool batteryLimitDone: battery.supported && battery.kept && battery.limit === 80
+    readonly property bool batteryLimitToSet: batteryLimitOn && battery.supported && !batteryLimitDone && System.helperAvailable
+
     // Couch
     property bool autologin: false
     property bool bluetoothAtStart: true
@@ -124,6 +130,7 @@ QtObject {
 
         loadTvAppInstalls();
         loadTvSound();
+        battery = System.batteryLimit();
 
         const tiles = System.streamingTiles();
         streamingServices = (System.profile.streamingServices ?? []).map(service => ({
@@ -412,6 +419,7 @@ QtObject {
         if (performanceProfile) lines.push(i18n("Full performance while plugged in."));
         if (onlyPlasmaOnIdle) lines.push(i18n("Only Plasma acts when the computer is idle (from the next start)."));
         if (autologin) lines.push(i18n("The computer starts straight into Plasma Bigscreen as %1 (from the next start).", System.userName));
+        if (batteryLimitToSet) lines.push(i18n("The battery stops charging at 80%, which slows its wear while the computer stays plugged in."));
         if (tvSoundOn && tvSound !== null && !tvSoundDone) lines.push(i18n("Sound plays through the TV, and stays ready so short sounds aren't cut off."));
         if (bluetoothAtStart && !bluetoothOn) lines.push(i18n("Bluetooth turns on at start-up, so remotes and controllers reconnect."));
         for (const s of services.filter(s => serviceChoices[s.id])) {
@@ -522,6 +530,7 @@ QtObject {
         if (autologin) actions.push("autologin:" + bigscreenSession);
         const installing = appsToInstall();
         if (installing.length > 0) actions.push("install-tv-apps:" + installing.map(app => app.id).join(","));
+        if (batteryLimitToSet) actions.push("battery-limit:80");
         return actions;
     }
 
@@ -631,6 +640,7 @@ QtObject {
             after.logind = after.logind || root.onlyPlasmaOnIdle;
             after.autologin = after.autologin || root.autologin;
             after.installedApps = [...new Set((after.installedApps ?? []).concat(root.appsToInstall().map(app => app.id)))];
+            after.batteryLimit = after.batteryLimit || root.batteryLimitToSet;
             root.__saveRecord(after);
             root.__addFavorites(favorites);
             callback("", output);
@@ -696,6 +706,7 @@ QtObject {
         if (record.autologin) actions.push("autologin:off");
         if (record.packages.length > 0) actions.push("packages-restore:" + record.packages.join(","));
         if ((record.installedApps ?? []).length > 0) actions.push("uninstall-tv-apps:" + record.installedApps.join(","));
+        if (record.batteryLimit) actions.push("battery-limit:off");
 
         const finished = (error, output) => {
             if (error.length === 0) {

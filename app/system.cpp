@@ -112,6 +112,22 @@ bool System::hasLid() const
     return lids.exists() && !lids.entryList(QDir::Dirs | QDir::NoDotAndDotDot).isEmpty();
 }
 
+QVariantMap System::batteryLimit() const
+{
+    const QDir supplies(u"/sys/class/power_supply"_s);
+    for (const QString &name : supplies.entryList(QDir::Dirs | QDir::NoDotAndDotDot | QDir::System)) {
+        QFile type(supplies.filePath(name + u"/type"_s));
+        QFile limit(supplies.filePath(name + u"/charge_control_end_threshold"_s));
+        if (!type.open(QIODevice::ReadOnly) || type.readAll().trimmed() != "Battery" || !limit.open(QIODevice::ReadOnly)) {
+            continue;
+        }
+        return {{u"supported"_s, true},
+                {u"limit"_s, limit.readAll().trimmed().toInt()},
+                {u"kept"_s, QFile::exists(u"/etc/udev/rules.d/90-bigscreen-clean-battery.rules"_s)}};
+    }
+    return {{u"supported"_s, false}, {u"limit"_s, 0}, {u"kept"_s, false}};
+}
+
 void System::startDisplayWatcher()
 {
     QProcess::startDetached(QCoreApplication::applicationFilePath(), {u"--displays"_s});

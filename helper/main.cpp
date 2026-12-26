@@ -16,6 +16,8 @@
 //   packages-restore:PKG,...    unlock and install them again (undo)
 //   install-tv-apps:ID,...      install apps from the profile's list of TV apps, by their id there
 //   uninstall-tv-apps:ID,...    remove apps from that list again (undo)
+//   battery-limit:80|off        stop batteries charging at 80% (now, and at each start-up through a udev
+//                               rule), or charge them full again (undo)
 
 #include <QCoreApplication>
 #include <QDir>
@@ -44,6 +46,23 @@ bool checking = false;
 
 const QString LOGIND_DROPIN = u"/etc/systemd/logind.conf.d/50-bigscreen-clean.conf"_s;
 const QString SDDM_DROPIN = u"/etc/sddm.conf.d/50-bigscreen-clean-autologin.conf"_s;
+const QString BATTERY_RULE = u"/etc/udev/rules.d/90-bigscreen-clean-battery.rules"_s;
+const int BATTERY_LIMIT = 80;
+
+// The charge limit files of the batteries that have one
+QStringList batteryLimitFiles()
+{
+    QStringList files;
+    const QDir supplies(u"/sys/class/power_supply"_s);
+    for (const QString &name : supplies.entryList(QDir::Dirs | QDir::NoDotAndDotDot | QDir::System)) {
+        QFile type(supplies.filePath(name + u"/type"_s));
+        const QString limit = supplies.filePath(name + u"/charge_control_end_threshold"_s);
+        if (type.open(QIODevice::ReadOnly) && type.readAll().trimmed() == "Battery" && QFile::exists(limit)) {
+            files << limit;
+        }
+    }
+    return files;
+}
 
 QJsonObject loadProfile()
 {
@@ -117,6 +136,24 @@ bool writeFile(const QString &path, const QString &text)
     }
     file.write(text.toUtf8());
     file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadGroup | QFileDevice::ReadOther);
+    return true;
+}
+
+// A kernel setting under /sys: written as it is, its permissions left alone
+bool writeSetting(const QString &path, const QString &value)
+{
+    if (checking) {
+        return true;
+    }
+    if (dryRun) {
+        out << "would set " << path << " to " << value << Qt::endl;
+        return true;
+    }
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly) || file.write(value.toUtf8()) < 0 || !file.flush()) {
+        err << "can't set " << path << ": " << file.errorString() << Qt::endl;
+        return false;
+    }
     return true;
 }
 
@@ -277,6 +314,34 @@ bool doAction(const QJsonObject &profile, const QString &action)
         return writeFile(SDDM_DROPIN,
                          u"# Written by BigScreen-Clean: start straight into the TV session\n"
                          "[Autologin]\nUser=%1\nSession=%2\nRelogin=false\n"_s.arg(user, session));
+    }
+
+    if (verb == u"battery-limit"_s && args.size() == 1) {
+        const bool limit = args.first() == QString::number(BATTERY_LIMIT);
+        if (!limit && args.first() != u"off"_s) {
+            return false;
+        }
+        const QStringList files = batteryLimitFiles();
+        if (files.isEmpty()) {
+            err << "no battery here can stop charging at a limit" << Qt::endl;
+            return !limit;
+        }
+        // The firmware or driver may forget the limit at start-up (LG's resets it), so a rule sets it again
+        // whenever the battery reports in with another
+        if (limit ? !writeFile(BATTERY_RULE,
+                               u"# Written by BigScreen-Clean: batteries stop charging at %1 percent, as a TV computer stays plugged in\n"
+                               "ACTION==\"add|change\", SUBSYSTEM==\"power_supply\", ATTR{type}==\"Battery\", "
+                               "TEST==\"charge_control_end_threshold\", ATTR{charge_control_end_threshold}!=\"%1\", "
+                               "ATTR{charge_control_end_threshold}=\"%1\"\n"_s.arg(BATTERY_LIMIT))
+                  : !removeFile(BATTERY_RULE)) {
+            return false;
+        }
+        for (const QString &file : files) {
+            if (!writeSetting(file, QString::number(limit ? BATTERY_LIMIT : 100))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     if (verb == u"packages-preview"_s || verb == u"packages-remove"_s || verb == u"packages-restore"_s) {
