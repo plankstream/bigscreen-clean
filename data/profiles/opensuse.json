@@ -73,7 +73,11 @@
         { "id": "hulu", "title": "Hulu", "url": "https://www.hulu.com/", "icon": "io.github.plankstream.BigscreenClean.stream-hulu" },
         { "id": "hbo-max", "title": "HBO Max", "url": "https://www.hbomax.com/", "icon": "io.github.plankstream.BigscreenClean.stream-hbo-max" },
         { "id": "peacock", "title": "Peacock", "url": "https://www.peacocktv.com/", "icon": "io.github.plankstream.BigscreenClean.stream-peacock" },
-        { "id": "apple-tv", "title": "Apple TV", "url": "https://tv.apple.com/", "icon": "io.github.plankstream.BigscreenClean.stream-apple-tv" }
+        { "id": "apple-tv", "title": "Apple TV", "url": "https://tv.apple.com/", "icon": "io.github.plankstream.BigscreenClean.stream-apple-tv" },
+        { "id": "angel", "title": "Angel Studios", "url": "https://www.angel.com/", "icon": "io.github.plankstream.BigscreenClean.stream-angel" },
+        { "id": "up-faith-family", "title": "UP Faith & Family", "url": "https://www.upfaithandfamily.com/", "icon": "io.github.plankstream.BigscreenClean.stream-up-faith-family" },
+        { "id": "pure-flix", "title": "Great American Pure Flix", "url": "https://app.pureflix.com/", "icon": "io.github.plankstream.BigscreenClean.stream-pure-flix" },
+        { "id": "prime-video", "title": "Prime Video", "url": "https://www.primevideo.com/", "icon": "io.github.plankstream.BigscreenClean.stream-prime-video" }
     ],
     "services": [
         {
