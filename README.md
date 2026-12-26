@@ -64,6 +64,27 @@ cmake --build build
 sudo cmake --install build
 ```
 
+## Languages
+
+BigScreen-Clean comes in English, Spanish, German, French and Brazilian Portuguese. The Spanish, German, French and Brazilian Portuguese translations were written as starters, to be checked by native speakers; corrections are welcome.
+
+On the first page, **Language** chooses the language, or follows the system's. It changes after a restart, which the setting offers.
+
+### Adding or correcting a language
+
+No building needed:
+
+1. Copy the template, [`po/bigscreen-clean.pot`](po/bigscreen-clean.pot), and name it for the language: `nl.po`, `it.po`, `pt_PT.po` and so on. A translation tool such as Lokalize or Poedit can start one from the template too.
+2. Translate what you like. Lines left empty show in English.
+3. Put the file in `~/.local/share/bigscreen-clean/translations/` (for everyone on the computer: `/usr/share/bigscreen-clean/translations/`).
+4. Restart BigScreen-Clean. The language is in the list; choose it.
+
+BigScreen-Clean compiles the file itself at start-up, so gettext's tools aren't needed. A file there also replaces an installed translation of the same language, so it works for fixing one. Compiled `.mo` files work as well.
+
+To share a translation, send the `.po` file or open a pull request adding it as `po/LANG/bigscreen-clean.po`. When the text changes, `po/update.sh` refreshes the template and every translation from the source.
+
+The Cockpit page stays in English for now, as Cockpit pages use Cockpit's own translations. Services' names and descriptions come from the distribution profile and are in the template too.
+
 ## Licence
 
 GPL-2.0-or-later. Data files are CC0-1.0.

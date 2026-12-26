@@ -1,0 +1,1135 @@
+# Starter translation of bigscreen-clean, written to be reviewed by native speakers.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: bigscreen-clean\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 12:46-0800\n"
+"PO-Revision-Date: 2026-12-26 20:42+0000\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: app/main.cpp:71 app/qml/Main.qml:17
+#, kde-format
+msgid "BigScreen-Clean"
+msgstr "BigScreen-Clean"
+
+#: app/main.cpp:73
+#, kde-format
+msgid ""
+"Get a computer ready for Plasma Bigscreen: screen and sleep, remote control, "
+"services and apps"
+msgstr ""
+"Préparez un ordinateur pour Plasma Bigscreen : écran et veille, "
+"télécommande, services et applications"
+
+#: app/main.cpp:75
+#, kde-format
+msgid "© 2026 BigScreen-Clean contributors"
+msgstr "© 2026 Contributeurs de BigScreen-Clean"
+
+#: app/main.cpp:76
+#, kde-format
+msgid "Not made by KDE."
+msgstr "Non réalisé par KDE."
+
+#: app/main.cpp:86
+#, kde-format
+msgid "Start only the first time, and only in Plasma Bigscreen"
+msgstr ""
+"Démarrer seulement la première fois, et seulement dans Plasma Bigscreen"
+
+#: app/main.cpp:88
+#, kde-format
+msgid ""
+"Stay in the background, turning a laptop's screen off while a TV is plugged "
+"in"
+msgstr ""
+"Rester en arrière-plan et éteindre l'écran du portable tant qu'un téléviseur "
+"est branché"
+
+#: app/main.cpp:90
+#, kde-format
+msgid ""
+"Stay in the background, pausing other apps when one starts playing, in "
+"Plasma Bigscreen"
+msgstr ""
+"Rester en arrière-plan et mettre en pause les autres applications quand "
+"l'une commence la lecture, dans Plasma Bigscreen"
+
+#: app/main.cpp:92
+#, kde-format
+msgid ""
+"Print the choices, what this computer has now and what applying would do, as "
+"JSON"
+msgstr ""
+"Afficher les choix, l'état actuel de cet ordinateur et ce que l'application "
+"ferait, en JSON"
+
+#: app/main.cpp:93
+#, kde-format
+msgid ""
+"Apply the choices in FILE (- for standard input), as JSON like --status "
+"prints"
+msgstr ""
+"Appliquer les choix de FILE (- pour l'entrée standard), en JSON comme celui "
+"de --status"
+
+#: app/main.cpp:94
+#, kde-format
+msgid ""
+"Note in the record, for Undo, that the system actions in FILE (a JSON list) "
+"were done"
+msgstr ""
+"Noter dans le journal, pour Annuler, que les actions système de FILE (une "
+"liste JSON) ont été faites"
+
+#: app/main.cpp:95 app/qml/WelcomePage.qml:75
+#, kde-format
+msgid "Undo all changes"
+msgstr "Annuler toutes les modifications"
+
+#: app/main.cpp:96
+#, kde-format
+msgid "Forget the record, after its system actions were undone"
+msgstr "Oublier le journal, une fois ses actions système annulées"
+
+#: app/main.cpp:97
+#, kde-format
+msgid "With --status: use the choices in FILE (- for standard input)"
+msgstr "Avec --status : utiliser les choix de FILE (- pour l'entrée standard)"
+
+#: app/main.cpp:98
+#, kde-format
+msgid ""
+"With --apply or --undo: print the system actions for the caller to do, "
+"rather than asking for the password"
+msgstr ""
+"Avec --apply ou --undo : afficher les actions système à faire par "
+"l'appelant, plutôt que de demander le mot de passe"
+
+#: app/qml/AppsPage.qml:17
+#, kde-format
+msgid "Apps on the TV"
+msgstr "Applications sur le téléviseur"
+
+#: app/qml/AppsPage.qml:18
+#, kde-format
+msgid ""
+"Switched on shows the app in the Bigscreen launcher. Apps that need a mouse "
+"and keyboard are switched off; they stay installed and still show in the "
+"desktop session."
+msgstr ""
+"Activée, l'application apparaît dans le lanceur de Bigscreen. Celles qui "
+"demandent une souris et un clavier sont désactivées ; elles restent "
+"installées et s'affichent toujours dans la session de bureau."
+
+#: app/qml/AppsPage.qml:26
+#, kde-format
+msgid "%1 app will be hidden"
+msgid_plural "%1 apps will be hidden"
+msgstr[0] "%1 application sera masquée"
+msgstr[1] "%1 applications seront masquées"
+
+#: app/qml/AppsPage.qml:41
+#, kde-format
+msgid "Made for the TV"
+msgstr "Conçue pour le téléviseur"
+
+#: app/qml/AppsPage.qml:53
+#, kde-format
+msgid "Also uninstall the hidden apps"
+msgstr "Désinstaller aussi les applications masquées"
+
+#: app/qml/AppsPage.qml:54
+#, kde-format
+msgid ""
+"Frees disk space, but they're gone from the desktop session too. You'll see "
+"the full list before anything is removed. Parts of Plasma and the system are "
+"never removed."
+msgstr ""
+"Libère de l'espace disque, mais elles disparaissent aussi de la session de "
+"bureau. Vous verrez la liste complète avant toute suppression. Les éléments "
+"de Plasma et du système ne sont jamais supprimés."
+
+#: app/qml/components/StepPage.qml:44
+#, kde-format
+msgctxt "@info step of the guide"
+msgid "Step %1 of %2"
+msgstr "Étape %1 sur %2"
+
+#: app/qml/components/StepPage.qml:73
+#, kde-format
+msgid "Next"
+msgstr "Suivant"
+
+#: app/qml/components/StepPage.qml:82
+#, kde-format
+msgid "Press Back on the remote for the step before."
+msgstr "Appuyez sur Retour sur la télécommande pour l'étape précédente."
+
+#: app/qml/CouchPage.qml:16
+#, kde-format
+msgid "From the couch"
+msgstr "Depuis le canapé"
+
+#: app/qml/CouchPage.qml:17
+#, kde-format
+msgid ""
+"Start-up and input for a remote, a game controller or a phone, with no "
+"keyboard needed."
+msgstr ""
+"Démarrage et saisie pour une télécommande, une manette de jeu ou un "
+"téléphone, sans clavier."
+
+#: app/qml/CouchPage.qml:29
+#, kde-format
+msgid "Start straight into Plasma Bigscreen"
+msgstr "Démarrer directement dans Plasma Bigscreen"
+
+#: app/qml/CouchPage.qml:30
+#, kde-format
+msgid ""
+"No sign-in screen at start-up. Anyone who turns it on is signed in as %1. A "
+"Wi-Fi password kept in the wallet may then be asked for once; saving the "
+"network for all users avoids it."
+msgstr ""
+"Pas d'écran de connexion au démarrage. Quiconque l'allume est connecté en "
+"tant que %1. Un mot de passe Wi-Fi conservé dans le portefeuille peut alors "
+"être demandé une fois ; enregistrer le réseau pour tous les utilisateurs "
+"l'évite."
+
+#: app/qml/CouchPage.qml:38
+#, kde-format
+msgid "Turn Bluetooth on at start-up"
+msgstr "Activer le Bluetooth au démarrage"
+
+#: app/qml/CouchPage.qml:39
+#, kde-format
+msgid "Already on"
+msgstr "Déjà activé"
+
+#: app/qml/CouchPage.qml:39
+#, kde-format
+msgid "So Bluetooth remotes and controllers reconnect by themselves"
+msgstr ""
+"Pour que les télécommandes et manettes Bluetooth se reconnectent seules"
+
+#: app/qml/CouchPage.qml:46
+#, kde-format
+msgid "Remote and controller settings"
+msgstr "Réglages de la télécommande et des manettes"
+
+#: app/qml/CouchPage.qml:47
+#, kde-format
+msgid ""
+"Pair controllers, the TV's own remote over HDMI (CEC) and the phone app, in "
+"Bigscreen Settings"
+msgstr ""
+"Associez des manettes, la télécommande du téléviseur via HDMI (CEC) et "
+"l'application pour téléphone, dans les Paramètres de Bigscreen"
+
+#: app/qml/Plan.qml:449
+#, kde-format
+msgctxt "@item:inlistbox screen turns off"
+msgid "Never"
+msgstr "Jamais"
+
+#: app/qml/Plan.qml:451
+#, kde-format
+msgctxt "@item:inlistbox screen turns off after"
+msgid "After %1 minute"
+msgid_plural "After %1 minutes"
+msgstr[0] "Après %1 minute"
+msgstr[1] "Après %1 minutes"
+
+#: app/qml/Plan.qml:452
+#, kde-format
+msgctxt "@item:inlistbox screen turns off after"
+msgid "After %1 hour"
+msgid_plural "After %1 hours"
+msgstr[0] "Après %1 heure"
+msgstr[1] "Après %1 heures"
+
+#: app/qml/Plan.qml:524
+#, kde-format
+msgid "The screen stays on. Plasma Bigscreen keeps the computer awake."
+msgstr "L'écran reste allumé. Plasma Bigscreen garde l'ordinateur éveillé."
+
+#: app/qml/Plan.qml:526
+#, kde-format
+msgid ""
+"The screen dims, then turns off after %1 minute without input. Video players "
+"keep it on while playing."
+msgid_plural ""
+"The screen dims, then turns off after %1 minutes without input. Video "
+"players keep it on while playing."
+msgstr[0] ""
+"L'écran s'assombrit, puis s'éteint après %1 minute sans activité. Les "
+"lecteurs vidéo le gardent allumé pendant la lecture."
+msgstr[1] ""
+"L'écran s'assombrit, puis s'éteint après %1 minutes sans activité. Les "
+"lecteurs vidéo le gardent allumé pendant la lecture."
+
+#: app/qml/Plan.qml:528
+#, kde-format
+msgid ""
+"The screen dims, then turns off after %1 hour without input. Video players "
+"keep it on while playing."
+msgid_plural ""
+"The screen dims, then turns off after %1 hours without input. Video players "
+"keep it on while playing."
+msgstr[0] ""
+"L'écran s'assombrit, puis s'éteint après %1 heure sans activité. Les "
+"lecteurs vidéo le gardent allumé pendant la lecture."
+msgstr[1] ""
+"L'écran s'assombrit, puis s'éteint après %1 heures sans activité. Les "
+"lecteurs vidéo le gardent allumé pendant la lecture."
+
+#: app/qml/Plan.qml:530
+#, kde-format
+msgid "The screen doesn't lock, so no password is typed on the TV."
+msgstr ""
+"L'écran ne se verrouille pas, aucun mot de passe n'est donc saisi sur le "
+"téléviseur."
+
+#: app/qml/Plan.qml:531
+#, kde-format
+msgid "The computer doesn't go to sleep by itself while plugged in."
+msgstr "L'ordinateur ne se met pas en veille de lui-même quand il est branché."
+
+#: app/qml/Plan.qml:533
+#, kde-format
+msgid "Closing the laptop's lid never puts it to sleep."
+msgstr "Fermer le capot du portable ne le met jamais en veille."
+
+#: app/qml/Plan.qml:534
+#, kde-format
+msgid "With a TV plugged in, closing the laptop's lid doesn't put it to sleep."
+msgstr ""
+"Avec un téléviseur branché, fermer le capot du portable ne le met pas en "
+"veille."
+
+#: app/qml/Plan.qml:535
+#, kde-format
+msgid "Closing the laptop's lid puts it to sleep, even with a TV plugged in."
+msgstr ""
+"Fermer le capot du portable le met en veille, même avec un téléviseur "
+"branché."
+
+#: app/qml/Plan.qml:536
+#, kde-format
+msgid "The laptop's own screen turns off while a TV is plugged in."
+msgstr "L'écran du portable s'éteint tant qu'un téléviseur est branché."
+
+#: app/qml/Plan.qml:538
+#, kde-format
+msgid "Full performance while plugged in."
+msgstr "Performances maximales quand il est branché."
+
+#: app/qml/Plan.qml:539
+#, kde-format
+msgid "Only Plasma acts when the computer is idle (from the next start)."
+msgstr ""
+"Seul Plasma agit quand l'ordinateur est inactif (à partir du prochain "
+"démarrage)."
+
+#: app/qml/Plan.qml:540
+#, kde-format
+msgid ""
+"The computer starts straight into Plasma Bigscreen as %1 (from the next "
+"start)."
+msgstr ""
+"L'ordinateur démarre directement dans Plasma Bigscreen en tant que %1 (à "
+"partir du prochain démarrage)."
+
+#: app/qml/Plan.qml:541
+#, kde-format
+msgid ""
+"The battery stops charging at 80%, which slows its wear while the computer "
+"stays plugged in."
+msgstr ""
+"La batterie cesse de charger à 80 %, ce qui ralentit son usure tant que "
+"l'ordinateur reste branché."
+
+#: app/qml/Plan.qml:542
+#, kde-format
+msgid ""
+"Sound plays through the TV, and stays ready so short sounds aren't cut off."
+msgstr ""
+"Le son passe par le téléviseur et reste prêt pour que les sons courts ne "
+"soient pas coupés."
+
+#: app/qml/Plan.qml:543
+#, kde-format
+msgid "%1 are added from %2, so all videos play. Undo leaves them."
+msgstr ""
+"%1 sont ajoutés depuis %2, pour que toutes les vidéos soient lues. Annuler "
+"les conserve."
+
+#: app/qml/Plan.qml:544
+#, kde-format
+msgid ""
+"Only one app plays at a time: starting to play in one pauses the others."
+msgstr ""
+"Une seule application lit à la fois : lancer la lecture dans l'une met les "
+"autres en pause."
+
+#: app/qml/Plan.qml:545
+#, kde-format
+msgid "Bluetooth turns on at start-up, so remotes and controllers reconnect."
+msgstr ""
+"Le Bluetooth s'active au démarrage, pour que les télécommandes et manettes "
+"se reconnectent."
+
+#: app/qml/Plan.qml:547
+#, kde-format
+msgctxt "@info service name"
+msgid "Turn off: %1"
+msgstr "Désactiver : %1"
+
+#: app/qml/Plan.qml:549
+#, kde-format
+msgid "Turn off file indexing (search inside files)."
+msgstr "Désactiver l'indexation des fichiers (recherche dans les fichiers)."
+
+#: app/qml/Plan.qml:553
+#, kde-format
+msgid "Hide %1 app from the TV launcher: %2"
+msgid_plural "Hide %1 apps from the TV launcher: %2"
+msgstr[0] "Masquer %1 application du lanceur du téléviseur : %2"
+msgstr[1] "Masquer %1 applications du lanceur du téléviseur : %2"
+
+#: app/qml/Plan.qml:557
+#, kde-format
+msgid "Show %1 app in the TV launcher again: %2"
+msgid_plural "Show %1 apps in the TV launcher again: %2"
+msgstr[0] ""
+"Afficher à nouveau %1 application dans le lanceur du téléviseur : %2"
+msgstr[1] ""
+"Afficher à nouveau %1 applications dans le lanceur du téléviseur : %2"
+
+#: app/qml/Plan.qml:561
+#, kde-format
+msgid "Install %2 (this can take several minutes)."
+msgid_plural "Install %1 apps: %2 (this can take several minutes)."
+msgstr[0] "Installer %2 (cela peut prendre plusieurs minutes)."
+msgstr[1] ""
+"Installer %1 applications : %2 (cela peut prendre plusieurs minutes)."
+
+#: app/qml/Plan.qml:566
+#, kde-format
+msgid "Add tiles for %1. They open in Google Chrome."
+msgstr "Ajouter des tuiles pour %1. Elles s'ouvrent dans Google Chrome."
+
+#: app/qml/Plan.qml:570
+#, kde-format
+msgid "Remove the tiles for %1."
+msgstr "Retirer les tuiles de %1."
+
+#: app/qml/Plan.qml:573
+#, kde-format
+msgid ""
+"Put these apps on the home screen's Favorites row. They show there the next "
+"time you log in."
+msgstr ""
+"Placer ces applications dans la rangée Favoris de l'écran d'accueil. Elles y "
+"apparaîtront à votre prochaine connexion."
+
+#: app/qml/Plan.qml:575
+#, kde-format
+msgid "Uninstall the hidden apps' packages (you'll see the list first)."
+msgstr ""
+"Désinstaller les paquets des applications masquées (vous verrez la liste "
+"d'abord)."
+
+#: app/qml/Plan.qml:582
+#, kde-format
+msgctxt "@info some app names, and a count of the rest"
+msgid "%1 and %2 more"
+msgstr "%1 et %2 de plus"
+
+#: app/qml/Plan.qml:690
+#, kde-format
+msgid ""
+"The system part of BigScreen-Clean isn't installed, so services and start-up "
+"weren't changed."
+msgstr ""
+"La partie système de BigScreen-Clean n'est pas installée, les services et le "
+"démarrage n'ont donc pas été modifiés."
+
+#: app/qml/Plan.qml:695
+#, kde-format
+msgid "The password wasn't given, so services and start-up weren't changed."
+msgstr ""
+"Le mot de passe n'a pas été fourni, les services et le démarrage n'ont donc "
+"pas été modifiés."
+
+#: app/qml/Plan.qml:696
+#, kde-format
+msgid "Some system changes failed."
+msgstr "Certaines modifications système ont échoué."
+
+#: app/qml/Plan.qml:801
+#, kde-format
+msgid ""
+"None of the hidden apps can be uninstalled: they're part of Plasma or the "
+"system."
+msgstr ""
+"Aucune des applications masquées ne peut être désinstallée : elles font "
+"partie de Plasma ou du système."
+
+#: app/qml/Plan.qml:805
+#, kde-format
+msgid "The list couldn't be made."
+msgstr "La liste n'a pas pu être établie."
+
+#: app/qml/Plan.qml:816
+#, kde-format
+msgid "Uninstalling failed."
+msgstr "La désinstallation a échoué."
+
+#: app/qml/Plan.qml:836
+#, kde-format
+msgid "The system changes couldn't be undone."
+msgstr "Les modifications système n'ont pas pu être annulées."
+
+#: app/qml/ReviewPage.qml:23
+#, kde-format
+msgid "All set"
+msgstr "Tout est prêt"
+
+#: app/qml/ReviewPage.qml:23
+#, kde-format
+msgid "Check and apply"
+msgstr "Vérifier et appliquer"
+
+#: app/qml/ReviewPage.qml:26
+#, kde-format
+msgid "Making the changes…"
+msgstr "Application des modifications…"
+
+#: app/qml/ReviewPage.qml:27
+#, kde-format
+msgid "Uninstalling removes these packages, as the package manager lists them:"
+msgstr ""
+"La désinstallation supprime ces paquets, tels que le gestionnaire de paquets "
+"les liste :"
+
+#: app/qml/ReviewPage.qml:28
+#, kde-format
+msgid ""
+"Restart the computer to finish: the launcher, start-up and idle settings "
+"take effect then."
+msgstr ""
+"Redémarrez l'ordinateur pour terminer : les réglages du lanceur, du "
+"démarrage et de l'inactivité prendront alors effet."
+
+#: app/qml/ReviewPage.qml:30
+#, kde-format
+msgid ""
+"These changes will be made. The system ones ask for the administrator "
+"password once."
+msgstr ""
+"Ces modifications seront faites. Celles du système demandent une fois le mot "
+"de passe administrateur."
+
+#: app/qml/ReviewPage.qml:31
+#, kde-format
+msgid "These changes will be made."
+msgstr "Ces modifications seront faites."
+
+#: app/qml/ReviewPage.qml:36
+#, kde-format
+msgid "Uninstall"
+msgstr "Désinstaller"
+
+#: app/qml/ReviewPage.qml:37
+#, kde-format
+msgid "Restart now"
+msgstr "Redémarrer maintenant"
+
+#: app/qml/ReviewPage.qml:38
+#, kde-format
+msgid "Apply"
+msgstr "Appliquer"
+
+#: app/qml/ReviewPage.qml:121
+#, kde-format
+msgid "Skip uninstalling"
+msgstr "Ne pas désinstaller"
+
+#: app/qml/ReviewPage.qml:122
+#, kde-format
+msgid "Keep the apps installed; they stay hidden from the TV launcher"
+msgstr ""
+"Garder les applications installées ; elles restent masquées dans le lanceur "
+"du téléviseur"
+
+#: app/qml/ReviewPage.qml:133
+#, kde-format
+msgid "Close"
+msgstr "Fermer"
+
+#: app/qml/ReviewPage.qml:134
+#, kde-format
+msgid "Restart later"
+msgstr "Redémarrer plus tard"
+
+#: app/qml/ScreenPage.qml:16
+#, kde-format
+msgid "Screen and sleep"
+msgstr "Écran et veille"
+
+#: app/qml/ScreenPage.qml:17
+#, kde-format
+msgid ""
+"Plasma Bigscreen decides when the screen turns off, not the computer's own "
+"timers. Video players keep the screen on while something plays."
+msgstr ""
+"C'est Plasma Bigscreen qui décide quand l'écran s'éteint, pas les minuteries "
+"de l'ordinateur. Les lecteurs vidéo gardent l'écran allumé pendant la "
+"lecture."
+
+#: app/qml/ScreenPage.qml:31
+#, kde-format
+msgid "Turn the screen off"
+msgstr "Éteindre l'écran"
+
+#: app/qml/ScreenPage.qml:39
+#, kde-format
+msgid "Lock the screen"
+msgstr "Verrouiller l'écran"
+
+#: app/qml/ScreenPage.qml:40
+#, kde-format
+msgid "A locked screen needs a password typed on the TV, so it's off"
+msgstr ""
+"Un écran verrouillé demande un mot de passe saisi sur le téléviseur, c'est "
+"donc désactivé"
+
+#: app/qml/ScreenPage.qml:47
+#, kde-format
+msgid "Sleep while plugged in"
+msgstr "Mettre en veille quand il est branché"
+
+#: app/qml/ScreenPage.qml:48
+#, kde-format
+msgid "Most remotes can't wake a sleeping computer, so it's off"
+msgstr ""
+"La plupart des télécommandes ne peuvent pas réveiller un ordinateur en "
+"veille, c'est donc désactivé"
+
+#: app/qml/ScreenPage.qml:56
+#, kde-format
+msgid "Closing the lid"
+msgstr "Fermeture du capot"
+
+#: app/qml/ScreenPage.qml:57
+#, kde-format
+msgid "Keeps running while a TV is plugged in"
+msgstr "Continue de fonctionner tant qu'un téléviseur est branché"
+
+#: app/qml/ScreenPage.qml:57
+#, kde-format
+msgid "Always keeps running"
+msgstr "Continue toujours de fonctionner"
+
+#: app/qml/ScreenPage.qml:57
+#, kde-format
+msgid "Puts it to sleep"
+msgstr "Le met en veille"
+
+#: app/qml/ScreenPage.qml:65
+#, kde-format
+msgid "Laptop screen with a TV plugged in"
+msgstr "Écran du portable avec un téléviseur branché"
+
+#: app/qml/ScreenPage.qml:66
+#, kde-format
+msgid ""
+"Off turns the laptop's own screen off while a TV is plugged in, and on again "
+"when it's unplugged"
+msgstr ""
+"Désactivé, éteint l'écran du portable tant qu'un téléviseur est branché, et "
+"le rallume quand il est débranché"
+
+#: app/qml/ScreenPage.qml:74
+#, kde-format
+msgid "Battery: stop charging at 80%"
+msgstr "Batterie : arrêter la charge à 80 %"
+
+#: app/qml/ScreenPage.qml:75 app/qml/ScreenPage.qml:90
+#, kde-format
+msgid "Already so"
+msgstr "Déjà le cas"
+
+#: app/qml/ScreenPage.qml:76
+#, kde-format
+msgid ""
+"Plugged in all the time, a battery kept full wears out fastest. Now it "
+"charges to %1%."
+msgstr ""
+"Toujours branchée, une batterie gardée pleine s'use le plus vite. Elle "
+"charge actuellement jusqu'à %1%."
+
+#: app/qml/ScreenPage.qml:84
+#, kde-format
+msgid "Sound through the TV"
+msgstr "Son par le téléviseur"
+
+#: app/qml/ScreenPage.qml:87
+#, kde-format
+msgid "No TV with sound is plugged into HDMI now"
+msgstr "Aucun téléviseur avec son n'est branché en HDMI pour l'instant"
+
+#: app/qml/ScreenPage.qml:92
+#, kde-format
+msgid ""
+"Plays sound on the TV over HDMI, and keeps it ready so short sounds and the "
+"start of videos aren't cut off"
+msgstr ""
+"Joue le son sur le téléviseur en HDMI et le garde prêt pour que les sons "
+"courts et le début des vidéos ne soient pas coupés"
+
+#: app/qml/ScreenPage.qml:101
+#, kde-format
+msgid "Only one app plays at a time"
+msgstr "Une seule application lit à la fois"
+
+#: app/qml/ScreenPage.qml:102
+#, kde-format
+msgid ""
+"Starting a video or music in one app pauses the others, so two don't play "
+"over each other"
+msgstr ""
+"Lancer une vidéo ou de la musique dans une application met les autres en "
+"pause, pour que deux ne jouent pas en même temps"
+
+#: app/qml/ScreenPage.qml:109
+#, kde-format
+msgid "Only Plasma acts on idle"
+msgstr "Seul Plasma agit en cas d'inactivité"
+
+#: app/qml/ScreenPage.qml:110
+#, kde-format
+msgid ""
+"Stops the system's own idle timer from acting behind Plasma's back. From the "
+"next start."
+msgstr ""
+"Empêche la minuterie d'inactivité du système d'agir dans le dos de Plasma. À "
+"partir du prochain démarrage."
+
+#: app/qml/ServicesPage.qml:16
+#, kde-format
+msgid "Services and speed"
+msgstr "Services et vitesse"
+
+#: app/qml/ServicesPage.qml:17
+#, kde-format
+msgid ""
+"What's running now that a TV may not need. Switch off the ones to stop; the "
+"suggested ones are already off."
+msgstr ""
+"Ce qui tourne en ce moment et dont un téléviseur n'a peut-être pas besoin. "
+"Désactivez ceux à arrêter ; ceux suggérés sont déjà désactivés."
+
+#: app/qml/ServicesPage.qml:46
+#, kde-format
+msgid "File indexing"
+msgstr "Indexation des fichiers"
+
+#: app/qml/ServicesPage.qml:47
+#, kde-format
+msgid ""
+"Reads every file to make searching inside them fast. A TV rarely searches "
+"files, and the disk and processor are freed."
+msgstr ""
+"Lit chaque fichier pour accélérer la recherche à l'intérieur. Un téléviseur "
+"cherche rarement des fichiers, et le disque et le processeur sont libérés."
+
+#: app/qml/ServicesPage.qml:54
+#, kde-format
+msgid "Full performance while plugged in"
+msgstr "Performances maximales quand il est branché"
+
+#: app/qml/ServicesPage.qml:55
+#, kde-format
+msgid "Smoother menus and video, using a little more power"
+msgstr "Menus et vidéos plus fluides, pour un peu plus de consommation"
+
+#: app/qml/TvAppsPage.qml:17
+#, kde-format
+msgid "Apps for the TV"
+msgstr "Applications pour le téléviseur"
+
+#: app/qml/TvAppsPage.qml:18
+#, kde-format
+msgid ""
+"Apps made for the remote. Switched on installs it when you apply, which can "
+"take several minutes. Apps already installed show as installed."
+msgstr ""
+"Applications conçues pour la télécommande. Activée, elle s'installe à "
+"l'application, ce qui peut prendre plusieurs minutes. Celles déjà installées "
+"s'affichent comme installées."
+
+#: app/qml/TvAppsPage.qml:37
+#, kde-format
+msgid "Video codecs"
+msgstr "Codecs vidéo"
+
+#: app/qml/TvAppsPage.qml:39 app/qml/TvAppsPage.qml:60
+#, kde-format
+msgid "Installed"
+msgstr "Installé"
+
+#: app/qml/TvAppsPage.qml:40
+#, kde-format
+msgid ""
+"Adds %1 from %2, which many videos and the media server need. Undo leaves "
+"them."
+msgstr ""
+"Ajoute %1 depuis %2, dont beaucoup de vidéos et le serveur multimédia ont "
+"besoin. Annuler les conserve."
+
+#: app/qml/TvAppsPage.qml:63
+#, kde-format
+msgid "Not in this computer's software sources"
+msgstr "Absente des sources de logiciels de cet ordinateur"
+
+#: app/qml/TvAppsPage.qml:77
+#, kde-format
+msgid "Streaming services"
+msgstr "Services de streaming"
+
+#: app/qml/TvAppsPage.qml:86
+#, kde-format
+msgid ""
+"Each one switched on gets a tile that opens the service's website full "
+"screen in Google Chrome, which is installed if it isn't already. Sign in "
+"once per service. The picture is up to about 1080p, and the websites are "
+"easiest with a mouse, an air mouse or KDE Connect."
+msgstr ""
+"Chaque service activé reçoit une tuile qui ouvre son site en plein écran "
+"dans Google Chrome, installé s'il ne l'est pas déjà. Connectez-vous une fois "
+"par service. L'image va jusqu'à environ 1080p, et les sites sont plus "
+"simples avec une souris, une souris aérienne ou KDE Connect."
+
+#: app/qml/TvAppsPage.qml:87
+#, kde-format
+msgid ""
+"These need Google Chrome from Flathub, which can't be installed from here."
+msgstr ""
+"Ils ont besoin de Google Chrome depuis Flathub, qui ne peut pas être "
+"installé d'ici."
+
+#: app/qml/TvAppsPage.qml:103
+#, kde-format
+msgid "Has a tile. Switch off to remove it."
+msgstr "A une tuile. Désactivez pour la retirer."
+
+#: app/qml/TvAppsPage.qml:114
+#, kde-format
+msgid "Put these on the home screen's Favorites row"
+msgstr "Placer ceux-ci dans la rangée Favoris de l'écran d'accueil"
+
+#: app/qml/TvAppsPage.qml:115
+#, kde-format
+msgid ""
+"The apps and streaming services switched on above, first on the home screen. "
+"They show there the next time you log in. Change them later with Edit Home "
+"Screen."
+msgstr ""
+"Les applications et services de streaming activés ci-dessus, en tête de "
+"l'écran d'accueil. Ils y apparaissent à votre prochaine connexion. Modifiez-"
+"les plus tard avec Modifier l'écran d'accueil."
+
+#: app/qml/TvAppsPage.qml:123
+#, kde-format
+msgid ""
+"The system part of BigScreen-Clean isn't installed, so apps can't be "
+"installed from here."
+msgstr ""
+"La partie système de BigScreen-Clean n'est pas installée, les applications "
+"ne peuvent donc pas être installées d'ici."
+
+#: app/qml/WelcomePage.qml:16
+#, kde-format
+msgid "Get this computer ready for the TV"
+msgstr "Préparer cet ordinateur pour le téléviseur"
+
+#: app/qml/WelcomePage.qml:17
+#, kde-format
+msgid ""
+"A few steps to let Plasma Bigscreen decide when the screen turns off, set "
+"things up for the couch, turn off what a TV doesn't need, tidy the app "
+"launcher and add apps made for the TV. Nothing changes until the last step, "
+"and everything can be undone."
+msgstr ""
+"Quelques étapes pour laisser Plasma Bigscreen décider quand l'écran "
+"s'éteint, tout préparer pour le canapé, désactiver ce dont un téléviseur n'a "
+"pas besoin, ranger le lanceur d'applications et ajouter des applications "
+"conçues pour le téléviseur. Rien ne change avant la dernière étape, et tout "
+"peut être annulé."
+
+#: app/qml/WelcomePage.qml:18
+#, kde-format
+msgid "Start"
+msgstr "Commencer"
+
+#: app/qml/WelcomePage.qml:31
+#, kde-format
+msgid "This is the desktop session"
+msgstr "Ceci est la session de bureau"
+
+#: app/qml/WelcomePage.qml:32
+#, kde-format
+msgid ""
+"These settings are for Plasma Bigscreen and take effect there. Services and "
+"apps change for both."
+msgstr ""
+"Ces réglages sont pour Plasma Bigscreen et s'y appliquent. Les services et "
+"applications changent pour les deux."
+
+#: app/qml/WelcomePage.qml:39
+#, kde-format
+msgid "System changes aren't available"
+msgstr "Les modifications système ne sont pas disponibles"
+
+#: app/qml/WelcomePage.qml:40
+#, kde-format
+msgid ""
+"The system part isn't installed, so services and start-up can't be changed. "
+"The rest still works."
+msgstr ""
+"La partie système n'est pas installée, les services et le démarrage ne "
+"peuvent donc pas être modifiés. Le reste fonctionne toujours."
+
+#: app/qml/WelcomePage.qml:47
+#, kde-format
+msgctxt "@item:inlistbox language"
+msgid "System language"
+msgstr "Langue du système"
+
+#: app/qml/WelcomePage.qml:50
+#, kde-format
+msgid "Language"
+msgstr "Langue"
+
+#: app/qml/WelcomePage.qml:56
+#, kde-format
+msgid ""
+"To add a language, put its translation (such as de.po) in %1 and restart "
+"BigScreen-Clean."
+msgstr ""
+"Pour ajouter une langue, placez sa traduction (par exemple de.po) dans %1 et "
+"redémarrez BigScreen-Clean."
+
+#: app/qml/WelcomePage.qml:65
+#, kde-format
+msgid "Restart to change the language"
+msgstr "Redémarrer pour changer de langue"
+
+#: app/qml/WelcomePage.qml:76
+#, kde-format
+msgid "Put back everything BigScreen-Clean changed on %1"
+msgstr "Rétablir tout ce que BigScreen-Clean a modifié le %1"
+
+#: app/qml/WelcomePage.qml:83
+#, kde-format
+msgid "Not now"
+msgstr "Pas maintenant"
+
+#: app/qml/WelcomePage.qml:84
+#, kde-format
+msgid "Close. BigScreen-Clean is in the app launcher whenever you want it."
+msgstr ""
+"Fermer. BigScreen-Clean est dans le lanceur d'applications quand vous le "
+"souhaitez."
+
+#: app/qml/WelcomePage.qml:91
+#, kde-format
+msgid "Undo all changes?"
+msgstr "Annuler toutes les modifications ?"
+
+#: app/qml/WelcomePage.qml:95
+#, kde-format
+msgid "Undoing…"
+msgstr "Annulation…"
+
+#: app/qml/WelcomePage.qml:97
+#, kde-format
+msgid "Everything is back as it was. Restart the computer to finish."
+msgstr "Tout est revenu comme avant. Redémarrez l'ordinateur pour terminer."
+
+#: app/qml/WelcomePage.qml:104
+#, kde-format
+msgid ""
+"Settings, services, start-up and apps go back to how they were. System "
+"changes ask for the password."
+msgstr ""
+"Les réglages, services, démarrage et applications reviennent à leur état "
+"d'avant. Les modifications système demandent le mot de passe."
+
+#: app/qml/WelcomePage.qml:108
+#, kde-format
+msgid "Undo"
+msgstr "Annuler"
+
+#: app/system.cpp:137
+#, kde-format
+msgctxt "@info video format"
+msgid "H.264"
+msgstr "H.264"
+
+#: app/system.cpp:138
+#, kde-format
+msgctxt "@info video format"
+msgid "HEVC (H.265)"
+msgstr "HEVC (H.265)"
+
+#: app/system.cpp:139
+#, kde-format
+msgctxt "@info sound format"
+msgid "Dolby Digital Plus"
+msgstr "Dolby Digital Plus"
+
+#: app/system.cpp:396
+#, kde-format
+msgid "%1 in its own full-screen window"
+msgstr "%1 dans sa propre fenêtre plein écran"
+
+#: data/profiles:2
+#, kde-format
+msgctxt "@info from the distribution profile"
+msgid "Printing"
+msgstr "Impression"
+
+#: data/profiles:4
+#, kde-format
+msgctxt "@info from the distribution profile"
+msgid "The print service (CUPS). Nothing prints from a TV."
+msgstr ""
+"Le service d'impression (CUPS). Rien ne s'imprime depuis un téléviseur."
+
+#: data/profiles:6
+#, kde-format
+msgctxt "@info from the distribution profile"
+msgid "Mobile broadband modems"
+msgstr "Modems haut débit mobile"
+
+#: data/profiles:8
+#, kde-format
+msgctxt "@info from the distribution profile"
+msgid "Looks for 4G and 5G modems. A TV box is on Wi-Fi or a cable."
+msgstr ""
+"Recherche les modems 4G et 5G. Un boîtier TV est en Wi-Fi ou sur câble."
+
+#: data/profiles:10
+#, kde-format
+msgctxt "@info from the distribution profile"
+msgid "Waiting for the network at start-up"
+msgstr "Attendre le réseau au démarrage"
+
+#: data/profiles:12
+#, kde-format
+msgctxt "@info from the distribution profile"
+msgid ""
+"Holds start-up until the network is connected. Apps connect when it's ready, "
+"so start-up is faster without it."
+msgstr ""
+"Retient le démarrage jusqu'à ce que le réseau soit connecté. Les "
+"applications se connectent quand il est prêt, le démarrage est donc plus "
+"rapide sans."
+
+#: data/profiles:14
+#, kde-format
+msgctxt "@info from the distribution profile"
+msgid "Hardware error log"
+msgstr "Journal des erreurs matérielles"
+
+#: data/profiles:16
+#, kde-format
+msgctxt "@info from the distribution profile"
+msgid ""
+"Logs processor and memory errors. Small, and useful when hunting a hardware "
+"fault."
+msgstr ""
+"Enregistre les erreurs du processeur et de la mémoire. Léger, et utile pour "
+"traquer une panne matérielle."
+
+#: data/profiles:18
+#, kde-format
+msgctxt "@info from the distribution profile"
+msgid "Disk health checks"
+msgstr "Contrôles de santé des disques"
+
+#: data/profiles:20
+#, kde-format
+msgctxt "@info from the distribution profile"
+msgid ""
+"Watches the disks for signs of failure. Keep it unless the disk is tiny and "
+"soldered in."
+msgstr ""
+"Surveille les disques à la recherche de signes de panne. Gardez-le sauf si "
+"le disque est minuscule et soudé."
+
+#: data/profiles:22
+#, kde-format
+msgctxt "@info from the distribution profile"
+msgid "Remote sign-in (SSH)"
+msgstr "Connexion à distance (SSH)"
+
+#: data/profiles:24
+#, kde-format
+msgctxt "@info from the distribution profile"
+msgid ""
+"Lets another computer sign in to this one. Keep it if you look after this "
+"computer from elsewhere."
+msgstr ""
+"Permet à un autre ordinateur de se connecter à celui-ci. Gardez-le si vous "
+"gérez cet ordinateur à distance."
+
+#: data/profiles:26
+#, kde-format
+msgctxt "@info from the distribution profile"
+msgid "Films, shows and music: your own files, and a Jellyfin server."
+msgstr ""
+"Films, séries et musique : vos propres fichiers et un serveur Jellyfin."
+
+#: data/profiles:28
+#, kde-format
+msgctxt "@info from the distribution profile"
+msgid ""
+"KDE's web browser for the TV, used with the remote. Plasma Bigscreen opens "
+"web pages in it."
+msgstr ""
+"Le navigateur web de KDE pour le téléviseur, utilisé avec la télécommande. "
+"Plasma Bigscreen y ouvre les pages web."
+
+#: data/profiles:30
+#, kde-format
+msgctxt "@info from the distribution profile"
+msgid "YouTube's own TV screen, made for a remote. From Flathub."
+msgstr ""
+"L'écran TV de YouTube lui-même, conçu pour une télécommande. Depuis Flathub."
+
+#: data/profiles:32
+#, kde-format
+msgctxt "@info from the distribution profile"
+msgid ""
+"Shows the doorbell camera on the TV when someone rings. Needs Home Assistant."
+msgstr ""
+"Affiche la caméra de la sonnette sur le téléviseur quand quelqu'un sonne. "
+"Nécessite Home Assistant."
+
+#: data/profiles:34
+#, kde-format
+msgctxt "@info from the distribution profile"
+msgid "The browser the streaming services open in. From Flathub."
+msgstr ""
+"Le navigateur dans lequel s'ouvrent les services de streaming. Depuis "
+"Flathub."

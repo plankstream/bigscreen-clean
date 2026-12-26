@@ -117,7 +117,7 @@ QtObject {
         const profileServices = System.profile.services ?? [];
         const found = [];
         for (const service of profileServices) {
-            const entry = { id: service.id, title: service.title, description: service.description,
+            const entry = { id: service.id, title: __profileText(service.title), description: __profileText(service.description),
                             recommended: service.recommended, units: [] };
             found.push(entry);
             for (const unit of service.units) {
@@ -309,10 +309,15 @@ QtObject {
         ].join("\n");
     }
 
+    // Text from the distribution profile in the chosen language; po/update.sh puts it in the template
+    function __profileText(text: var): string {
+        return text ? i18nc("@info from the distribution profile", text) : "";
+    }
+
     // Which of the profile's TV apps are installed, and which the software sources have
     function loadTvAppInstalls(): void {
         const entries = (System.profile.tvAppInstalls ?? []).map(entry => ({
-            id: entry.id, title: entry.title, description: entry.description, icon: entry.icon ?? "", desktopId: entry.desktopId ?? "",
+            id: entry.id, title: entry.title, description: __profileText(entry.description), icon: entry.icon ?? "", desktopId: entry.desktopId ?? "",
             kind: entry.kind, recommended: entry.recommended === true, hidden: entry.hidden === true,
             installed: false, available: entry.kind === "flatpak"
         }));
@@ -517,7 +522,11 @@ QtObject {
         const lines = [];
         lines.push(screenOffMinutes === 0
             ? i18n("The screen stays on. Plasma Bigscreen keeps the computer awake.")
-            : i18n("The screen dims, then turns off %1 without input. Video players keep it on while playing.", screenOffText(screenOffMinutes).toLowerCase()));
+            : screenOffMinutes < 60
+                ? i18np("The screen dims, then turns off after %1 minute without input. Video players keep it on while playing.",
+                        "The screen dims, then turns off after %1 minutes without input. Video players keep it on while playing.", screenOffMinutes)
+                : i18np("The screen dims, then turns off after %1 hour without input. Video players keep it on while playing.",
+                        "The screen dims, then turns off after %1 hours without input. Video players keep it on while playing.", screenOffMinutes / 60));
         if (noScreenLock) lines.push(i18n("The screen doesn't lock, so no password is typed on the TV."));
         if (noSleepOnPower) lines.push(i18n("The computer doesn't go to sleep by itself while plugged in."));
         if (hasLid) {

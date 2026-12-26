@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 BigScreen-Clean contributors
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include "translations.h"
 #include "displaywatcher.h"
 #include "mediawatcher.h"
 
@@ -64,6 +65,8 @@ int main(int argc, char *argv[])
     QGuiApplication application(argc, argv);
 
     KLocalizedString::setApplicationDomain("bigscreen-clean");
+    // Dropped-in translations and the chosen language, before anything is translated
+    Translations::setup("bigscreen-clean");
     KAboutData aboutData(u"bigscreen-clean"_s,
                          i18n("BigScreen-Clean"),
                          QStringLiteral(PROJECT_VERSION),
