@@ -5,7 +5,9 @@
 // the distribution profile, and checks every argument against it, so polkit's password prompt can't be
 // used to run anything else.
 //
-// Usage: bigscreen-clean-helper [--dry-run] ACTION...
+// Usage: bigscreen-clean-helper [--dry-run] [--user=NAME] ACTION...
+// --user names the user the actions are for, when root starts it without pkexec (as a Cockpit page does);
+// through pkexec, the user is always the one who asked.
 // Each action is one argument, "verb" or "verb:arg,arg":
 //   service-disable:UNIT,...    stop and disable units the profile lists
 //   service-enable:UNIT,...     enable and start them again (undo)
@@ -183,9 +185,16 @@ QStringList allowedUnits(const QJsonObject &profile)
     return units;
 }
 
+// Named with --user by root, without pkexec
+QString namedUser;
+
 // The user who asked, from pkexec; actions for a user only ever act on that user
 QString callingUser()
 {
+    if (!namedUser.isEmpty()) {
+        const passwd *pw = getpwnam(namedUser.toLocal8Bit().constData());
+        return pw && pw->pw_uid >= 1000 ? namedUser : QString();
+    }
     bool ok = false;
     const uid_t uid = qEnvironmentVariable("PKEXEC_UID").toUInt(&ok);
     const passwd *pw = getpwuid(ok ? uid : getuid());
@@ -430,6 +439,14 @@ int main(int argc, char *argv[])
     if (actions.value(0) == u"--dry-run"_s) {
         dryRun = true;
         actions.removeFirst();
+    }
+    if (actions.value(0).startsWith(u"--user="_s)) {
+        // Only root itself may say whose the actions are; through pkexec it's always the caller
+        if (getuid() != 0 || qEnvironmentVariableIsSet("PKEXEC_UID")) {
+            err << "--user is only for root, without pkexec" << Qt::endl;
+            return 2;
+        }
+        namedUser = actions.takeFirst().mid(7);
     }
     if (actions.isEmpty()) {
         err << "usage: bigscreen-clean-helper [--dry-run] ACTION..." << Qt::endl;

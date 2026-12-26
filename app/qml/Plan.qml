@@ -100,7 +100,8 @@ QtObject {
     readonly property var overlayFiles: ["powerdevilrc", "kscreenlockerrc"]
 
     function load(): void {
-        __started = true;
+        // Not loaded until every check below is started, so nothing reads half a picture
+        __started = false;
         record = JSON.parse(System.readText("state/changes.json") ?? "null");
 
         // Services the profile knows of that are on now
@@ -142,13 +143,23 @@ QtObject {
         }
         streamingChoices = streaming;
 
-        // As set before: doing nothing on the lid, or not minding another screen
-        if (Number(System.readConfig("powerdevilrc", ["AC", "SuspendAndShutdown"], "LidAction", -1)) === 0) {
-            lidMode = 1;
-        } else if (String(System.readConfig("powerdevilrc", ["AC", "SuspendAndShutdown"], "InhibitLidActionWhenExternalMonitorPresent", true)) === "false") {
-            lidMode = 2;
-        } else {
-            lidMode = 0;
+        // As set before by BigScreen-Clean: its Bigscreen settings, read straight from its files, so this
+        // works outside the Bigscreen session too. The first time, the recommended choices stay.
+        const lidAction = __overlayValue("powerdevilrc", "AC][SuspendAndShutdown", "LidAction");
+        const lidInhibit = __overlayValue("powerdevilrc", "AC][SuspendAndShutdown", "InhibitLidActionWhenExternalMonitorPresent");
+        lidMode = lidAction === "0" ? 1 : lidInhibit === "false" ? 2 : 0;
+        if (record !== null) {
+            const off = __overlayValue("powerdevilrc", "AC][Display", "TurnOffDisplayWhenIdle");
+            if (off === "false") {
+                screenOffMinutes = 0;
+            } else if (off === "true") {
+                screenOffMinutes = Math.round(Number(__overlayValue("powerdevilrc", "AC][Display", "TurnOffDisplayIdleTimeoutSec") ?? 3600) / 60);
+            }
+            noScreenLock = __overlayValue("kscreenlockerrc", "Daemon", "Autolock") === "false";
+            noSleepOnPower = __overlayValue("powerdevilrc", "AC][SuspendAndShutdown", "AutoSuspendAction") === "0";
+            performanceProfile = __overlayValue("powerdevilrc", "AC][Performance", "PowerProfile") === "performance";
+            onlyPlasmaOnIdle = record.logind === true;
+            autologin = record.autologin === true;
         }
         laptopScreenWithTv = System.readConfig("bigscreencleanrc", ["Displays"], "LaptopScreenWithTv", false);
 
@@ -170,6 +181,29 @@ QtObject {
         }
         hiddenChoices = choices;
         revision++;
+        __started = true;
+    }
+
+    // A value BigScreen-Clean wrote to one of its Bigscreen settings files, or null; group as in the file
+    // between the outer brackets, such as "AC][Display"
+    function __overlayValue(file: string, group: string, key: string): var {
+        const text = System.readText("config/plasma-bigscreen/" + file);
+        if (text === null || text === undefined) {
+            return null;
+        }
+        let current = "";
+        for (const line of String(text).split("\n")) {
+            const header = line.match(/^\[(.*)\]\s*$/);
+            if (header) {
+                current = header[1];
+                continue;
+            }
+            const entry = line.match(/^([^=\[]+)(\[\$i\])?=(.*)$/);
+            if (entry && current === group && entry[1].trim() === key) {
+                return entry[3].trim();
+            }
+        }
+        return null;
     }
 
     // A sound card with a TV (or another screen with sound) on one of its HDMI outputs, and the profile that
@@ -402,6 +436,68 @@ QtObject {
                             : i18ncp("@item:inlistbox screen turns off after", "After %1 hour", "After %1 hours", minutes / 60);
     }
 
+    // The choices that can be made, by name, as setChoices() takes them
+    readonly property var choiceNames: ["screenOffMinutes", "noScreenLock", "noSleepOnPower", "onlyPlasmaOnIdle", "lidMode",
+        "laptopScreenWithTv", "tvSoundOn", "batteryLimitOn", "autologin", "bluetoothAtStart", "serviceChoices", "fileIndexingOff",
+        "performanceProfile", "hiddenChoices", "installChoices", "streamingChoices", "addToFavorites"]
+
+    // Sets choices from an object such as status().choices gives; names it doesn't know are left out
+    function setChoices(choices: var): void {
+        for (const name of choiceNames) {
+            if (choices[name] === undefined) {
+                continue;
+            }
+            const value = choices[name];
+            if (typeof root[name] === "object" && root[name] !== null) {
+                // Lists of switches: only the ids there now
+                const merged = Object.assign({}, root[name]);
+                for (const id in value) {
+                    if (id in merged) merged[id] = value[id] === true;
+                }
+                root[name] = merged;
+            } else if (typeof root[name] === "number") {
+                root[name] = Number(value);
+            } else {
+                root[name] = value === true;
+            }
+        }
+        revision++;
+    }
+
+    // Everything, for the command line and other front ends such as a Cockpit page
+    function status(): var {
+        const choices = {};
+        for (const name of choiceNames) {
+            choices[name] = root[name];
+        }
+        return {
+            version: 1,
+            user: System.userName,
+            helperAvailable: System.helperAvailable,
+            helperPath: System.helperPath,
+            bigscreenSession: System.bigscreenSession,
+            hasLid: hasLid,
+            canUndo: canUndo,
+            appliedAt: record?.date ?? null,
+            choices: choices,
+            computer: {
+                services: services,
+                apps: apps.map(app => ({ id: app.id, name: app.name, comment: app.comment, icon: app.icon, tvApp: app.tvApp })),
+                tvApps: tvAppInstalls,
+                streamingServices: streamingServices,
+                streamingPossible: streamingPossible,
+                fileIndexingOn: fileIndexingOn,
+                bluetoothOn: bluetoothOn,
+                tvSound: tvSound,
+                tvSoundDone: tvSoundDone,
+                battery: battery,
+                batteryLimitDone: batteryLimitDone
+            },
+            summary: summary(),
+            systemActions: systemActions()
+        };
+    }
+
     // Plain sentences for the review page
     function summary(): var {
         const lines = [];
@@ -557,6 +653,51 @@ QtObject {
 
     // Makes the user's changes, then the system ones; callback(error, output)
     function apply(callback: var): void {
+        const actions = applyUser();
+        if (actions.length === 0) {
+            callback("", "");
+            return;
+        }
+        if (!System.helperAvailable) {
+            callback(i18n("The system part of BigScreen-Clean isn't installed, so services and start-up weren't changed."), "");
+            return;
+        }
+        System.runPrivileged(actions, (code, output) => {
+            if (code !== 0) {
+                callback(code === 126 || code === 127 ? i18n("The password wasn't given, so services and start-up weren't changed.")
+                                                       : i18n("Some system changes failed."), output);
+                return;
+            }
+            root.systemDone(actions);
+            callback("", output);
+        });
+    }
+
+    // Notes system actions that succeeded in the record, so Undo puts them back, and does what follows them
+    function systemDone(actions: var): void {
+        const after = JSON.parse(JSON.stringify(record ?? { version: 1, overlays: {}, config: [], units: [], logind: false, autologin: false, packages: [], fileIndexing: null, installedApps: [] }));
+        for (const action of actions) {
+            const verb = action.split(":")[0];
+            const args = action.includes(":") ? action.slice(action.indexOf(":") + 1).split(",").filter(a => a.length > 0) : [];
+            if (verb === "service-disable") after.units = [...new Set(after.units.concat(args))];
+            else if (verb === "logind-idle" && args[0] === "on") after.logind = true;
+            else if (verb === "autologin" && args[0] !== "off") after.autologin = true;
+            else if (verb === "install-tv-apps") after.installedApps = [...new Set((after.installedApps ?? []).concat(args))];
+            else if (verb === "battery-limit" && args[0] !== "off") after.batteryLimit = true;
+            else if (verb === "packages-remove") after.packages = [...new Set(after.packages.concat(args))];
+        }
+        __saveRecord(after);
+        // Apps just installed go on the Favorites row
+        if (actions.some(action => action.startsWith("install-tv-apps:"))) {
+            __addFavorites(__favoritesWanted);
+        }
+    }
+
+    // What favoritesToAdd() gave when the changes were made, for apps installed after
+    property var __favoritesWanted: []
+
+    // Makes the changes to the user's own settings, and returns the system actions still to do
+    function applyUser(): var {
         // Keep what was there before the first run, so Undo goes back to the computer as it was
         const next = record ? JSON.parse(JSON.stringify(record)) : { version: 1, overlays: {}, config: [], units: [], logind: false, autologin: false, packages: [], fileIndexing: null, installedApps: [] };
         next.date = new Date().toISOString();
@@ -617,34 +758,10 @@ QtObject {
         if (hasLid) System.startDisplayWatcher();
         __saveRecord(next);
         // Apps there now go on the Favorites row at once; ones being installed once they are (missing ones are skipped)
-        const favorites = favoritesToAdd();
-        __addFavorites(favorites);
+        __favoritesWanted = favoritesToAdd();
+        __addFavorites(__favoritesWanted);
 
-        const actions = systemActions();
-        if (actions.length === 0) {
-            callback("", "");
-            return;
-        }
-        if (!System.helperAvailable) {
-            callback(i18n("The system part of BigScreen-Clean isn't installed, so services and start-up weren't changed."), "");
-            return;
-        }
-        System.runPrivileged(actions, (code, output) => {
-            if (code !== 0) {
-                callback(code === 126 || code === 127 ? i18n("The password wasn't given, so services and start-up weren't changed.")
-                                                       : i18n("Some system changes failed."), output);
-                return;
-            }
-            const after = JSON.parse(JSON.stringify(root.record));
-            after.units = [...new Set(after.units.concat(root.unitsToDisable()))];
-            after.logind = after.logind || root.onlyPlasmaOnIdle;
-            after.autologin = after.autologin || root.autologin;
-            after.installedApps = [...new Set((after.installedApps ?? []).concat(root.appsToInstall().map(app => app.id)))];
-            after.batteryLimit = after.batteryLimit || root.batteryLimitToSet;
-            root.__saveRecord(after);
-            root.__addFavorites(favorites);
-            callback("", output);
-        });
+        return systemActions();
     }
 
     // What uninstalling would remove, as the package manager says; callback(error, output, packages)
@@ -661,11 +778,10 @@ QtObject {
     }
 
     function uninstall(packages: var, callback: var): void {
-        System.runPrivileged(["packages-remove:" + packages.join(",")], (code, output) => {
+        const actions = ["packages-remove:" + packages.join(",")];
+        System.runPrivileged(actions, (code, output) => {
             if (code === 0) {
-                const after = JSON.parse(JSON.stringify(root.record));
-                after.packages = [...new Set(after.packages.concat(packages))];
-                root.__saveRecord(after);
+                root.systemDone(actions);
             }
             callback(code === 0 ? "" : i18n("Uninstalling failed."), output);
         });
@@ -676,6 +792,32 @@ QtObject {
         if (!record) {
             callback("", "");
             return;
+        }
+        const actions = undoUser();
+        if (actions.length === 0) {
+            undoDone();
+            callback("", "");
+            return;
+        }
+        System.runPrivileged(actions, (code, output) => {
+            if (code === 0) {
+                root.undoDone();
+            }
+            callback(code === 0 ? "" : i18n("The system changes couldn't be undone."), output);
+        });
+    }
+
+    // The record is done with: forget it, and read the computer again
+    function undoDone(): void {
+        System.writeText("state/changes.json", null);
+        record = null;
+        load();
+    }
+
+    // Puts the user's own settings in the record back, and returns the system actions still to do
+    function undoUser(): var {
+        if (!record) {
+            return [];
         }
         for (const file in record.overlays) {
             System.writeText("config/plasma-bigscreen/" + file, record.overlays[file]);
@@ -707,21 +849,6 @@ QtObject {
         if (record.packages.length > 0) actions.push("packages-restore:" + record.packages.join(","));
         if ((record.installedApps ?? []).length > 0) actions.push("uninstall-tv-apps:" + record.installedApps.join(","));
         if (record.batteryLimit) actions.push("battery-limit:off");
-
-        const finished = (error, output) => {
-            if (error.length === 0) {
-                System.writeText("state/changes.json", null);
-                root.record = null;
-                root.load();
-            }
-            callback(error, output);
-        };
-        if (actions.length === 0) {
-            finished("", "");
-            return;
-        }
-        System.runPrivileged(actions, (code, output) => {
-            finished(code === 0 ? "" : i18n("The system changes couldn't be undone."), output);
-        });
+        return actions;
     }
 }

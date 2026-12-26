@@ -24,6 +24,7 @@
 #include <QRegularExpression>
 #include <QSaveFile>
 #include <QStandardPaths>
+#include <QTextStream>
 
 #include <pwd.h>
 #include <unistd.h>
@@ -138,11 +139,31 @@ void System::finish(int exitCode, const QString &output, QJSValue callback)
     if (callback.isCallable()) {
         callback.call({exitCode, output});
     }
+    // Counted down after the callback, which may start the next command of a chain
+    m_running--;
+    Q_EMIT runningChanged();
+}
+
+QString System::helperPath() const
+{
+    return QStringLiteral(HELPER_PATH);
+}
+
+int System::running() const
+{
+    return m_running;
+}
+
+void System::print(const QString &text)
+{
+    QTextStream(stdout) << text << Qt::endl;
 }
 
 void System::run(const QString &program, const QStringList &arguments, const QJSValue &callback)
 {
     auto *process = new QProcess(this);
+    m_running++;
+    Q_EMIT runningChanged();
     process->setProcessChannelMode(QProcess::SeparateChannels);
     connect(process, &QProcess::finished, this, [this, process, callback](int exitCode, QProcess::ExitStatus status) {
         const QString output = QString::fromUtf8(process->readAllStandardOutput() + process->readAllStandardError());

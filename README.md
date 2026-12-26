@@ -17,6 +17,20 @@ Six short steps. Nothing changes until the last one, which lists every change fi
 
 **Undo all changes** on the first page puts everything back as it was.
 
+
+## From another computer: the Cockpit page and the command line
+
+The same choices can be made in a browser, from a phone or another computer, with [Cockpit](https://cockpit-project.org): install `cockpit-bigscreen-clean` and open **Tools → BigScreen-Clean** at `https://<tv computer>:9090`, signed in as the user the TV uses. The page shows the sound output, the battery's charge limit and what was applied last; system-wide changes use Cockpit's administrative access instead of the TV's password prompt.
+
+Underneath, both use BigScreen-Clean's command line, which runs the setup's own plan without a window and answers in JSON:
+
+| Command | |
+|---|---|
+| `bigscreen-clean --status [--choices FILE]` | The choices, what the computer has now, and what applying would do (with the choices in FILE, `-` for standard input) |
+| `bigscreen-clean --apply FILE` | Applies the choices in FILE, asking for the password for system changes |
+| `bigscreen-clean --apply FILE --defer-system` | Makes only the user's changes, and prints the system actions for the caller to run with `bigscreen-clean-helper` as root (with `--user=NAME`), then report with `--system-done FILE` |
+| `bigscreen-clean --undo [--defer-system]`, `--undo-done` | Undo all changes, the same way |
+
 ## Installing on openSUSE
 
 Packages are built on the [openSUSE Build Service](https://build.opensuse.org/project/show/home:nhaas1234:PlankStream), next to Plank Stream. On Tumbleweed:

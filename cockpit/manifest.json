@@ -1,0 +1,19 @@
+{
+    "version": 0,
+    "name": "bigscreen-clean",
+    "requires": {
+        "cockpit": "300"
+    },
+    "tools": {
+        "index": {
+            "label": "BigScreen-Clean",
+            "order": 70,
+            "docs": [],
+            "keywords": [
+                {
+                    "matches": ["bigscreen", "plasma bigscreen", "tv", "htpc", "media center", "remote", "streaming", "battery", "sound", "hdmi"]
+                }
+            ]
+        }
+    }
+}

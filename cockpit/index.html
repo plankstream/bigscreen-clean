@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 BigScreen-Clean contributors -->
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>BigScreen-Clean</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="app.css">
+    <script src="../base1/cockpit.js"></script>
+    <script src="app.js" defer></script>
+</head>
+<body>
+<div class="page">
+    <header class="page-head">
+        <div>
+            <h1>BigScreen-Clean</h1>
+            <p class="muted">Gets <strong id="host">this computer</strong> ready for Plasma Bigscreen, the same
+                choices as the setup on the TV. Changes are for the user <strong id="user">…</strong>.</p>
+        </div>
+        <div class="toolbar head-tools">
+            <button id="reload" class="btn">Read again</button>
+            <button id="undo" class="btn danger-outline" disabled>Undo all changes</button>
+        </div>
+    </header>
+
+    <div id="alert" class="alert" hidden><span id="alert-text"></span><button class="link" id="alert-close" aria-label="Close">×</button></div>
+
+    <div id="loading" class="loading">Reading this computer…</div>
+
+    <div id="content" hidden>
+        <section class="summary" id="stats"></section>
+
+        <div class="layout">
+            <main>
+                <section class="card">
+                    <h2>Screen and sleep</h2>
+                    <p class="muted small">Plasma Bigscreen decides when the screen turns off, not the computer's own timers. Video players keep the screen on while something plays.</p>
+                    <div class="rows" id="screen"></div>
+                </section>
+                <section class="card">
+                    <h2>From the couch</h2>
+                    <div class="rows" id="couch"></div>
+                </section>
+                <section class="card">
+                    <h2>Services and performance</h2>
+                    <p class="muted small">Services this TV computer doesn't need. Turning them off frees memory and time at start-up.</p>
+                    <div class="rows" id="services"></div>
+                </section>
+                <section class="card">
+                    <h2>Apps for the TV</h2>
+                    <div class="rows" id="tvapps"></div>
+                    <h3>Streaming services</h3>
+                    <p class="muted small">Each gets a tile on the TV that opens its website full screen in a web browser.</p>
+                    <div class="rows" id="streaming"></div>
+                </section>
+                <section class="card">
+                    <h2>Apps in the TV launcher</h2>
+                    <p class="muted small">Ticked apps are hidden from the TV's launcher. They stay installed and in the desktop's menu.</p>
+                    <div class="toolbar">
+                        <input id="app-filter" class="filter" type="search" placeholder="Find an app">
+                        <button id="apps-tv" class="btn small-btn">Show only TV apps</button>
+                    </div>
+                    <div class="rows apps" id="apps"></div>
+                </section>
+            </main>
+            <aside>
+                <section class="card review">
+                    <h2>What applying does</h2>
+                    <ul id="summary"></ul>
+                    <p id="admin-note" class="muted small" hidden>Some changes are system-wide: they need administrative access, which you can turn on with the button at the top of Cockpit.</p>
+                    <button id="apply" class="btn primary wide">Apply</button>
+                    <pre id="output" class="output" hidden></pre>
+                </section>
+            </aside>
+        </div>
+    </div>
+</div>
+</body>
+</html>

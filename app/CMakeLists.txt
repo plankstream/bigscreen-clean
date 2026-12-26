@@ -20,6 +20,7 @@ set_source_files_properties(qml/Plan.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 ecm_target_qml_sources(bigscreen-clean SOURCES
     qml/AppsPage.qml
+    qml/Cli.qml
     qml/CouchPage.qml
     qml/Main.qml
     qml/Plan.qml

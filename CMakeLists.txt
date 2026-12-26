@@ -41,6 +41,10 @@ install(FILES data/io.github.plankstream.BigscreenClean.displays.desktop DESTINA
 configure_file(data/io.github.plankstream.bigscreenclean.policy.in ${CMAKE_CURRENT_BINARY_DIR}/io.github.plankstream.bigscreenclean.policy @ONLY)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/io.github.plankstream.bigscreenclean.policy DESTINATION ${KDE_INSTALL_DATADIR}/polkit-1/actions)
 
+# The Cockpit page, packaged on its own as cockpit-bigscreen-clean
+install(FILES cockpit/manifest.json cockpit/index.html cockpit/app.js cockpit/app.css
+        DESTINATION ${KDE_INSTALL_DATADIR}/cockpit/bigscreen-clean)
+
 if(EXISTS ${CMAKE_SOURCE_DIR}/po)
     ki18n_install(po)
 endif()

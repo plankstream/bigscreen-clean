@@ -23,8 +23,12 @@ class System : public QObject
     Q_PROPERTY(QVariantMap profile READ profile CONSTANT)
     // Whether the privileged helper is installed, so system changes can be made
     Q_PROPERTY(bool helperAvailable READ helperAvailable CONSTANT)
+    // Where the privileged helper is
+    Q_PROPERTY(QString helperPath READ helperPath CONSTANT)
     // Whether the computer has a lid, as laptops do
     Q_PROPERTY(bool hasLid READ hasLid CONSTANT)
+    // Commands started with run() that haven't finished
+    Q_PROPERTY(int running READ running NOTIFY runningChanged)
 
 public:
     explicit System(QObject *parent = nullptr);
@@ -34,6 +38,11 @@ public:
     QVariantMap profile() const;
     bool helperAvailable() const;
     bool hasLid() const;
+    QString helperPath() const;
+    int running() const;
+
+    // Writes a line to standard output, for the command line
+    Q_INVOKABLE void print(const QString &text);
 
     // Runs a program; callback(exitCode, output) where output has stdout then stderr
     Q_INVOKABLE void run(const QString &program, const QStringList &arguments, const QJSValue &callback);
@@ -79,7 +88,12 @@ public:
     // Takes apps added that way off the row again
     Q_INVOKABLE void removeFavorites(const QStringList &desktopIds);
 
+Q_SIGNALS:
+    void runningChanged();
+
 private:
+    int m_running = 0;
+
     // Brings an app's entry on the Favorites row up to date with its desktop file, if it's there
     void refreshFavorite(const QString &desktopId);
     QString streamingTilePath(const QString &id) const;
