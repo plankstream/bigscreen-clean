@@ -241,7 +241,16 @@ function render() {
         }) : null,
         switchRow({ title: "Turn Bluetooth on at start-up",
                     description: computer.bluetoothOn ? "Already on" : "So Bluetooth remotes and controllers reconnect by themselves",
-                    checked: choices.bluetoothAtStart, onChange: on => set("bluetoothAtStart", on) }));
+                    checked: choices.bluetoothAtStart, onChange: on => set("bluetoothAtStart", on) }),
+        computer.keyboardPossible ? switchRow({
+            title: "On-screen keyboard",
+            description: computer.keyboardDone ? "Already on: the home overlay's On-screen Keyboard button opens it, and Home closes it"
+                : "For typing with the remote: the home overlay's On-screen Keyboard button opens it, and Home closes it."
+                  + (computer.keyboardInstalled ? "" : " KDE's Plasma Keyboard is installed for it."),
+            checked: choices.keyboardOn || computer.keyboardDone,
+            disabled: computer.keyboardDone || (!computer.keyboardInstalled && !status.helperAvailable),
+            onChange: on => set("keyboardOn", on),
+        }) : null);
 
     // Services and performance
     fill($("#services"), 

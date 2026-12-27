@@ -55,6 +55,14 @@ QtObject {
     property bool autologin: false
     property bool bluetoothAtStart: true
 
+    // KDE's on-screen keyboard, for typing with the remote: the profile's package, turned on in KWin
+    readonly property var keyboard: System.profile.keyboard ?? null
+    property bool keyboardInstalled: false
+    property bool keyboardEnabled: false
+    property bool keyboardOn: true
+    readonly property bool keyboardDone: keyboardInstalled && keyboardEnabled
+    readonly property bool keyboardToSet: keyboardOn && keyboard !== null && !keyboardDone && (keyboardInstalled || System.helperAvailable)
+
     // KDE's wallet with no password, so it never asks on the TV: { enabled, exists, unlocked }
     property var wallet: ({ enabled: false, exists: false, unlocked: false })
     property bool walletOpenOn: false
@@ -189,6 +197,16 @@ QtObject {
         fileIndexingOff = fileIndexingOn;
         bluetoothOn = System.readConfig("bluedevilglobalrc", ["Global"], "launchState", "remember") === "enable";
         bluetoothAtStart = true;
+
+        if (keyboard !== null) {
+            keyboardEnabled = System.readConfig("kwinrc", ["Wayland"], "InputMethod", "") === keyboard.inputMethod
+                && System.readConfig("kwinrc", ["Wayland"], "VirtualKeyboardEnabled", false) === true;
+            __pending++;
+            System.run("test", ["-e", keyboard.inputMethod], code => {
+                root.keyboardInstalled = code === 0;
+                __done(() => {});
+            });
+        }
 
         // Apps, with what the launcher hides now
         const hidden = currentBlocklist();
@@ -465,7 +483,7 @@ QtObject {
 
     // The choices that can be made, by name, as setChoices() takes them
     readonly property var choiceNames: ["screenOffMinutes", "noScreenLock", "noSleepOnPower", "onlyPlasmaOnIdle", "lidMode",
-        "laptopScreenWithTv", "onePlayerAtATime", "codecsOn", "tvSoundOn", "batteryLimitOn", "autologin", "bluetoothAtStart", "walletOpenOn", "serviceChoices", "fileIndexingOff",
+        "laptopScreenWithTv", "onePlayerAtATime", "codecsOn", "tvSoundOn", "batteryLimitOn", "autologin", "bluetoothAtStart", "keyboardOn", "walletOpenOn", "serviceChoices", "fileIndexingOff",
         "performanceProfile", "hiddenChoices", "installChoices", "streamingChoices", "addToFavorites"]
 
     // Sets choices from an object such as status().choices gives; names it doesn't know are left out
@@ -516,6 +534,9 @@ QtObject {
                 streamingFolder: System.streamingFolder(),
                 fileIndexingOn: fileIndexingOn,
                 bluetoothOn: bluetoothOn,
+                keyboardPossible: keyboard !== null,
+                keyboardInstalled: keyboardInstalled,
+                keyboardDone: keyboardDone,
                 tvSound: tvSound,
                 tvSoundDone: tvSoundDone,
                 battery: battery,
@@ -562,6 +583,8 @@ QtObject {
         if (codecsToInstall) lines.push(i18n("%1 are added from %2, so all videos play. Undo leaves them.", codecsMissing.join(", "), System.profile.codecs?.source ?? ""));
         if (onePlayerAtATime) lines.push(i18n("Only one app plays at a time: starting to play in one pauses the others."));
         if (bluetoothAtStart && !bluetoothOn) lines.push(i18n("Bluetooth turns on at start-up, so remotes and controllers reconnect."));
+        if (keyboardToSet) lines.push(keyboardInstalled ? i18n("The on-screen keyboard is turned on, for typing with the remote.")
+                                                        : i18n("KDE's on-screen keyboard is installed and turned on, for typing with the remote. Undo turns it off and leaves it installed."));
         for (const s of services.filter(s => serviceChoices[s.id])) {
             lines.push(i18nc("@info service name", "Turn off: %1", s.title));
         }
@@ -652,6 +675,10 @@ QtObject {
         if (bluetoothAtStart) {
             changes.push({ file: "bluedevilglobalrc", groups: ["Global"], key: "launchState", value: "enable" });
         }
+        // Once installed; one still to install is turned on after, in systemDone()
+        if (keyboardToSet && keyboardInstalled) {
+            changes.push(...keyboardChanges());
+        }
         // The launcher's hidden apps: Bigscreen's defaults, plus the apps chosen, minus the ones shown again
         const list = currentBlocklist().filter(id => !(id in hiddenChoices) || hiddenChoices[id]);
         for (const app of hiddenApps()) {
@@ -664,6 +691,14 @@ QtObject {
         return changes;
     }
 
+    // KWin starts the keyboard as its input method; Bigscreen's home overlay then offers it
+    function keyboardChanges(): var {
+        return [
+            { file: "kwinrc", groups: ["Wayland"], key: "InputMethod", value: keyboard.inputMethod },
+            { file: "kwinrc", groups: ["Wayland"], key: "VirtualKeyboardEnabled", value: true }
+        ];
+    }
+
     function systemActions(): var {
         const actions = [];
         const units = unitsToDisable();
@@ -674,6 +709,7 @@ QtObject {
         if (installing.length > 0) actions.push("install-tv-apps:" + installing.map(app => app.id).join(","));
         if (batteryLimitToSet) actions.push("battery-limit:80");
         if (codecsToInstall) actions.push("codecs:install");
+        if (keyboardToSet && !keyboardInstalled) actions.push("keyboard:install");
         return actions;
     }
 
@@ -734,12 +770,30 @@ QtObject {
             else if (verb === "install-tv-apps") after.installedApps = [...new Set((after.installedApps ?? []).concat(args))];
             else if (verb === "battery-limit" && args[0] !== "off") after.batteryLimit = true;
             else if (verb === "packages-remove") after.packages = [...new Set(after.packages.concat(args))];
+            else if (verb === "keyboard") {
+                // Turned on now it's there; KWin starts it at once
+                for (const change of keyboardChanges()) {
+                    __writeChange(after, change);
+                }
+                keyboardInstalled = true;
+                keyboardEnabled = true;
+            }
         }
         __saveRecord(after);
         // Apps just installed go on the Favorites row
         if (actions.some(action => action.startsWith("install-tv-apps:"))) {
             __addFavorites(__favoritesWanted);
         }
+    }
+
+    // Writes a setting, keeping in the record what it replaced the first time, for Undo
+    function __writeChange(next: var, change: var): void {
+        const sentinel = "\u0001absent";
+        if (!next.config.some(c => c.file === change.file && c.key === change.key && c.groups.join("/") === change.groups.join("/"))) {
+            const previous = System.readConfig(change.file, change.groups, change.key, sentinel);
+            next.config.push({ file: change.file, groups: change.groups, key: change.key, previous: previous === sentinel ? null : previous });
+        }
+        System.writeConfig(change.file, change.groups, change.key, change.value);
     }
 
     // What favoritesToAdd() gave when the changes were made, for apps installed after
@@ -760,13 +814,8 @@ QtObject {
             System.writeText(path, text === null ? next.overlays[file] : text);
         }
 
-        const sentinel = "\u0001absent";
         for (const change of configChanges()) {
-            if (!next.config.some(c => c.file === change.file && c.key === change.key && c.groups.join("/") === change.groups.join("/"))) {
-                const previous = System.readConfig(change.file, change.groups, change.key, sentinel);
-                next.config.push({ file: change.file, groups: change.groups, key: change.key, previous: previous === sentinel ? null : previous });
-            }
-            System.writeConfig(change.file, change.groups, change.key, change.value);
+            __writeChange(next, change);
         }
 
         // Tiles added here are taken away again by Undo

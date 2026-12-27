@@ -22,6 +22,7 @@
 //                               rule), or charge them full again (undo)
 //   codecs:install              add the media formats the distribution leaves out, with the profile's
 //                               command for it, installing its tool first if need be (not undone)
+//   keyboard:install            install the profile's on-screen keyboard package (not undone)
 
 #include <QCoreApplication>
 #include <QDir>
@@ -371,6 +372,15 @@ bool doAction(const QJsonObject &profile, const QString &action)
         }
         const QString program = command.takeFirst();
         return run(program, command);
+    }
+
+    if (verb == u"keyboard"_s) {
+        static const QRegularExpression safeName(u"^[A-Za-z0-9][A-Za-z0-9+._-]*$"_s);
+        const QString package = profile.value(u"keyboard"_s).toObject().value(u"package"_s).toString();
+        if (args != QStringList{u"install"_s} || !safeName.match(package).hasMatch()) {
+            return false;
+        }
+        return runPackageCommand(profile, u"install"_s, {package});
     }
 
     if (verb == u"packages-preview"_s || verb == u"packages-remove"_s || verb == u"packages-restore"_s) {

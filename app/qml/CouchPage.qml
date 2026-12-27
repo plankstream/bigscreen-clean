@@ -21,6 +21,7 @@ StepPage {
     T.StackView.onActivated: autologinDelegate.forceActiveFocus()
 
     BigscreenUI.SwitchDelegate {
+        smallDescription: false
         id: autologinDelegate
 
         Layout.fillWidth: true
@@ -33,6 +34,7 @@ StepPage {
         onToggled: Plan.autologin = checked
     }
     BigscreenUI.SwitchDelegate {
+        smallDescription: false
         Layout.fillWidth: true
         visible: Plan.wallet.enabled
         icon.name: "kwalletmanager"
@@ -53,6 +55,7 @@ StepPage {
         onToggled: Plan.walletOpenOn = checked
     }
     BigscreenUI.ButtonDelegate {
+        smallDescription: false
         Layout.fillWidth: true
         visible: Plan.wallet.enabled && Plan.wallet.exists && !Plan.wallet.unlocked && !Plan.walletDone
         icon.name: "unlock"
@@ -80,6 +83,7 @@ StepPage {
         }
     }
     BigscreenUI.SwitchDelegate {
+        smallDescription: false
         Layout.fillWidth: true
         icon.name: "preferences-system-bluetooth"
         text: i18n("Turn Bluetooth on at start-up")
@@ -87,7 +91,29 @@ StepPage {
         checked: Plan.bluetoothAtStart
         onToggled: Plan.bluetoothAtStart = checked
     }
+    BigscreenUI.SwitchDelegate {
+        smallDescription: false
+        Layout.fillWidth: true
+        visible: Plan.keyboard !== null
+        icon.name: "input-keyboard-virtual"
+        text: i18n("On-screen keyboard")
+        description: {
+            if (Plan.keyboardDone) {
+                return i18n("Already on: the home overlay's On-screen Keyboard button opens it, and Home closes it");
+            }
+            const what = i18n("For typing with the remote: the home overlay's On-screen Keyboard button opens it, and Home closes it.");
+            if (Plan.keyboardInstalled) {
+                return what;
+            }
+            return System.helperAvailable ? i18n("%1 KDE's Plasma Keyboard is installed for it.", what)
+                                          : i18n("%1 It needs the %2 package, which the system part of BigScreen-Clean installs.", what, Plan.keyboard.package);
+        }
+        checked: Plan.keyboardOn || Plan.keyboardDone
+        enabled: !Plan.keyboardDone && (Plan.keyboardInstalled || System.helperAvailable)
+        onToggled: Plan.keyboardOn = checked
+    }
     BigscreenUI.ButtonDelegate {
+        smallDescription: false
         Layout.fillWidth: true
         icon.name: "input-gamepad"
         text: i18n("Remote and controller settings")

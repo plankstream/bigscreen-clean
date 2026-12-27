@@ -25,6 +25,7 @@ StepPage {
     Component.onCompleted: nextButton.forceActiveFocus()
 
     BigscreenUI.TextDelegate {
+        smallDescription: false
         Layout.fillWidth: true
         visible: !System.bigscreenSession
         icon.name: "dialog-information"
@@ -33,6 +34,7 @@ StepPage {
     }
 
     BigscreenUI.TextDelegate {
+        smallDescription: false
         Layout.fillWidth: true
         visible: !System.helperAvailable
         icon.name: "dialog-warning"
@@ -41,6 +43,7 @@ StepPage {
     }
 
     BigscreenUI.ComboBoxDelegate {
+        smallDescription: false
         id: languageDelegate
 
         // The system's language first, then each language there's a translation for
@@ -59,6 +62,7 @@ StepPage {
     }
 
     BigscreenUI.ButtonDelegate {
+        smallDescription: false
         Layout.fillWidth: true
         visible: Translations.restartNeeded
         icon.name: "view-refresh"
@@ -67,6 +71,7 @@ StepPage {
     }
 
     BigscreenUI.ButtonDelegate {
+        smallDescription: false
         id: undoDelegate
 
         Layout.fillWidth: true
@@ -78,6 +83,7 @@ StepPage {
     }
 
     BigscreenUI.ButtonDelegate {
+        smallDescription: false
         Layout.fillWidth: true
         icon.name: "window-close"
         text: i18n("Not now")

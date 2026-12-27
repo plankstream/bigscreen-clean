@@ -89,6 +89,7 @@ StepPage {
         model: root.stage === "review" ? Plan.summary() : []
 
         BigscreenUI.TextDelegate {
+            smallDescription: false
             required property string modelData
 
             Layout.fillWidth: true
@@ -115,6 +116,7 @@ StepPage {
     }
 
     BigscreenUI.ButtonDelegate {
+        smallDescription: false
         Layout.fillWidth: true
         visible: root.stage === "uninstall"
         icon.name: "go-next-skip"
@@ -127,6 +129,7 @@ StepPage {
     }
 
     BigscreenUI.ButtonDelegate {
+        smallDescription: false
         Layout.fillWidth: true
         visible: root.stage === "done"
         icon.name: "window-close"

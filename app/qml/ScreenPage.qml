@@ -21,6 +21,7 @@ StepPage {
     T.StackView.onActivated: screenOffDelegate.forceActiveFocus()
 
     BigscreenUI.ComboBoxDelegate {
+        smallDescription: false
         id: screenOffDelegate
 
         readonly property var minutes: [15, 30, 60, 120, 0]
@@ -34,6 +35,7 @@ StepPage {
         onActivated: index => Plan.screenOffMinutes = minutes[index]
     }
     BigscreenUI.SwitchDelegate {
+        smallDescription: false
         Layout.fillWidth: true
         icon.name: "system-lock-screen"
         text: i18n("Lock the screen")
@@ -42,6 +44,7 @@ StepPage {
         onToggled: Plan.noScreenLock = !checked
     }
     BigscreenUI.SwitchDelegate {
+        smallDescription: false
         Layout.fillWidth: true
         icon.name: "system-suspend"
         text: i18n("Sleep while plugged in")
@@ -50,6 +53,7 @@ StepPage {
         onToggled: Plan.noSleepOnPower = !checked
     }
     BigscreenUI.ComboBoxDelegate {
+        smallDescription: false
         Layout.fillWidth: true
         visible: Plan.hasLid
         icon.name: "computer-laptop"
@@ -59,6 +63,7 @@ StepPage {
         onActivated: index => Plan.lidMode = index
     }
     BigscreenUI.SwitchDelegate {
+        smallDescription: false
         Layout.fillWidth: true
         visible: Plan.hasLid
         icon.name: "video-display"
@@ -68,6 +73,7 @@ StepPage {
         onToggled: Plan.laptopScreenWithTv = checked
     }
     BigscreenUI.SwitchDelegate {
+        smallDescription: false
         Layout.fillWidth: true
         visible: Plan.battery.supported
         icon.name: "battery-080"
@@ -79,6 +85,7 @@ StepPage {
         onToggled: Plan.batteryLimitOn = checked
     }
     BigscreenUI.SwitchDelegate {
+        smallDescription: false
         Layout.fillWidth: true
         icon.name: "audio-speakers"
         text: i18n("Sound through the TV")
@@ -96,6 +103,7 @@ StepPage {
         onToggled: Plan.tvSoundOn = checked
     }
     BigscreenUI.SwitchDelegate {
+        smallDescription: false
         Layout.fillWidth: true
         icon.name: "media-playback-pause"
         text: i18n("Only one app plays at a time")
@@ -104,6 +112,7 @@ StepPage {
         onToggled: Plan.onePlayerAtATime = checked
     }
     BigscreenUI.SwitchDelegate {
+        smallDescription: false
         Layout.fillWidth: true
         icon.name: "preferences-system-power-management"
         text: i18n("Only Plasma acts on idle")

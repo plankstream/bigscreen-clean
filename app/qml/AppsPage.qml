@@ -33,6 +33,7 @@ StepPage {
         model: Plan.revision >= 0 ? Plan.apps : []
 
         BigscreenUI.SwitchDelegate {
+            smallDescription: false
             required property var modelData
 
             Layout.fillWidth: true
@@ -45,6 +46,7 @@ StepPage {
     }
 
     BigscreenUI.SwitchDelegate {
+        smallDescription: false
         id: uninstallDelegate
 
         Layout.fillWidth: true

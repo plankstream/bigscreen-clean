@@ -26,6 +26,7 @@ StepPage {
         model: Plan.revision >= 0 ? Plan.services : []
 
         BigscreenUI.SwitchDelegate {
+            smallDescription: false
             required property var modelData
 
             Layout.fillWidth: true
@@ -38,6 +39,7 @@ StepPage {
         }
     }
     BigscreenUI.SwitchDelegate {
+        smallDescription: false
         id: indexingDelegate
 
         Layout.fillWidth: true
@@ -49,6 +51,7 @@ StepPage {
         onToggled: Plan.fileIndexingOff = !checked
     }
     BigscreenUI.SwitchDelegate {
+        smallDescription: false
         Layout.fillWidth: true
         icon.name: "speedometer"
         text: i18n("Full performance while plugged in")

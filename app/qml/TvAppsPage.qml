@@ -31,6 +31,7 @@ StepPage {
 
     // Formats the distribution leaves out, which many videos need
     BigscreenUI.SwitchDelegate {
+        smallDescription: false
         Layout.fillWidth: true
         visible: Plan.codecsPossible
         icon.name: "video-x-generic"
@@ -50,6 +51,7 @@ StepPage {
         model: Plan.revision >= 0 ? Plan.tvAppInstalls.filter(app => !app.hidden) : []
 
         BigscreenUI.SwitchDelegate {
+            smallDescription: false
             required property var modelData
 
             Layout.fillWidth: true
@@ -96,6 +98,7 @@ StepPage {
         model: Plan.revision >= 0 ? Plan.streamingServices : []
 
         BigscreenUI.SwitchDelegate {
+            smallDescription: false
             required property var modelData
 
             Layout.fillWidth: true
@@ -110,6 +113,7 @@ StepPage {
     }
 
     BigscreenUI.SwitchDelegate {
+        smallDescription: false
         Layout.fillWidth: true
         Layout.topMargin: Kirigami.Units.gridUnit
         icon.name: "starred-symbolic"
