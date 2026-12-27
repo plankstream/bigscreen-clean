@@ -34,6 +34,53 @@ StepPage {
     }
     BigscreenUI.SwitchDelegate {
         Layout.fillWidth: true
+        visible: Plan.wallet.enabled
+        icon.name: "kwalletmanager"
+        text: i18n("Open saved passwords without asking")
+        description: {
+            if (Plan.walletDone) {
+                return i18n("Already so");
+            }
+            const what = i18n("KDE's wallet keeps Wi-Fi and app passwords. With no password it never asks for one on the TV, but anyone using this computer can see them.");
+            if (!Plan.wallet.exists) {
+                return what;
+            }
+            return Plan.wallet.unlocked ? i18n("%1 The passwords in it now move over. The old wallet is kept, and Undo brings it back.", what)
+                                        : i18n("%1 It's locked now, so the passwords in it stay behind: open it below first to move them. The old wallet is kept, and Undo brings it back.", what);
+        }
+        checked: Plan.walletOpenOn || Plan.walletDone
+        enabled: !Plan.walletDone
+        onToggled: Plan.walletOpenOn = checked
+    }
+    BigscreenUI.ButtonDelegate {
+        Layout.fillWidth: true
+        visible: Plan.wallet.enabled && Plan.wallet.exists && !Plan.wallet.unlocked && !Plan.walletDone
+        icon.name: "unlock"
+        text: i18n("Open the wallet")
+        description: i18n("Asks for its password once, so the passwords in it move to the new wallet")
+        onClicked: {
+            System.unlockWallet();
+            walletCheck.start();
+        }
+
+        // Until the password is given
+        Timer {
+            id: walletCheck
+
+            interval: 2000
+            repeat: true
+            onTriggered: {
+                const now = System.walletState();
+                if (now.unlocked) {
+                    stop();
+                    Plan.wallet = now;
+                    Plan.walletOpenOn = true;
+                }
+            }
+        }
+    }
+    BigscreenUI.SwitchDelegate {
+        Layout.fillWidth: true
         icon.name: "preferences-system-bluetooth"
         text: i18n("Turn Bluetooth on at start-up")
         description: Plan.bluetoothOn ? i18n("Already on") : i18n("So Bluetooth remotes and controllers reconnect by themselves")

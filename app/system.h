@@ -99,6 +99,18 @@ public:
     // Takes apps added that way off the row again
     Q_INVOKABLE void removeFavorites(const QStringList &desktopIds);
 
+    // KDE's wallet, where Wi-Fi and app passwords are kept: { enabled, exists, unlocked (open now, so what's
+    // in it can be read) }
+    Q_INVOKABLE QVariantMap walletState() const;
+    // Asks for the wallet's password on the screen, without waiting for it
+    Q_INVOKABLE void unlockWallet();
+    // Puts a new wallet with no password in place of the user's, so it opens without asking, as the login
+    // screen opens one whose password is the user's own. The old wallet's files move to a folder beside it,
+    // and what's in it is copied over when it's open now. { ok, error, backup (that folder), copied }
+    Q_INVOKABLE QVariantMap makeOpenWallet();
+    // Puts the wallet kept in that folder back; the one made above moves into the folder
+    Q_INVOKABLE bool restoreWallet(const QString &backup);
+
 Q_SIGNALS:
     void runningChanged();
 

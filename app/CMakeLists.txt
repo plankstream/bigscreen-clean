@@ -8,6 +8,7 @@ qt_add_executable(bigscreen-clean
     mediawatcher.h
     system.cpp
     system.h
+    wallet.cpp
 )
 
 ecm_add_qml_module(bigscreen-clean

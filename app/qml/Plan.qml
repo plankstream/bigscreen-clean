@@ -55,6 +55,14 @@ QtObject {
     property bool autologin: false
     property bool bluetoothAtStart: true
 
+    // KDE's wallet with no password, so it never asks on the TV: { enabled, exists, unlocked }
+    property var wallet: ({ enabled: false, exists: false, unlocked: false })
+    property bool walletOpenOn: false
+    readonly property bool walletDone: (record?.wallet ?? null) !== null
+    readonly property bool walletToMake: walletOpenOn && wallet.enabled && !walletDone
+    // Why the last change to the wallet didn't work, or empty
+    property string walletError: ""
+
     // Services and performance: service id → turn it off
     property var serviceChoices: ({})
     property bool fileIndexingOff: true
@@ -141,6 +149,9 @@ QtObject {
         loadTvAppInstalls();
         loadTvSound();
         battery = System.batteryLimit();
+        wallet = System.walletState();
+        // On when nothing is left behind: there's no wallet yet, or it's open, so what's in it moves over
+        walletOpenOn = !wallet.exists || wallet.unlocked;
 
         // One file each in the streaming folders; a tile whose file was taken away shows too, to remove it
         streamingServices = System.streamingServices().map(service => ({
@@ -454,7 +465,7 @@ QtObject {
 
     // The choices that can be made, by name, as setChoices() takes them
     readonly property var choiceNames: ["screenOffMinutes", "noScreenLock", "noSleepOnPower", "onlyPlasmaOnIdle", "lidMode",
-        "laptopScreenWithTv", "onePlayerAtATime", "codecsOn", "tvSoundOn", "batteryLimitOn", "autologin", "bluetoothAtStart", "serviceChoices", "fileIndexingOff",
+        "laptopScreenWithTv", "onePlayerAtATime", "codecsOn", "tvSoundOn", "batteryLimitOn", "autologin", "bluetoothAtStart", "walletOpenOn", "serviceChoices", "fileIndexingOff",
         "performanceProfile", "hiddenChoices", "installChoices", "streamingChoices", "addToFavorites"]
 
     // Sets choices from an object such as status().choices gives; names it doesn't know are left out
@@ -509,6 +520,8 @@ QtObject {
                 tvSoundDone: tvSoundDone,
                 battery: battery,
                 batteryLimitDone: batteryLimitDone,
+                wallet: wallet,
+                walletDone: walletDone,
                 codecsMissing: codecsMissing,
                 codecsPossible: codecsPossible,
                 codecsSource: System.profile.codecs?.source ?? ""
@@ -539,6 +552,11 @@ QtObject {
         if (performanceProfile) lines.push(i18n("Full performance while plugged in."));
         if (onlyPlasmaOnIdle) lines.push(i18n("Only Plasma acts when the computer is idle (from the next start)."));
         if (autologin) lines.push(i18n("The computer starts straight into Plasma Bigscreen as %1 (from the next start).", System.userName));
+        if (walletToMake) {
+            lines.push(!wallet.exists ? i18n("Saved passwords open without asking: KDE's wallet is made with no password.")
+                     : wallet.unlocked ? i18n("Saved passwords open without asking: KDE's wallet is made again with no password, with the passwords in it now. The old one is kept, and Undo brings it back.")
+                                       : i18n("Saved passwords open without asking: KDE's wallet is made again with no password. The passwords in the old one stay there, as it's locked; it's kept, and Undo brings it back."));
+        }
         if (batteryLimitToSet) lines.push(i18n("The battery stops charging at 80%, which slows its wear while the computer stays plugged in."));
         if (tvSoundOn && tvSound !== null && !tvSoundDone) lines.push(i18n("Sound plays through the TV, and stays ready so short sounds aren't cut off."));
         if (codecsToInstall) lines.push(i18n("%1 are added from %2, so all videos play. Undo leaves them.", codecsMissing.join(", "), System.profile.codecs?.source ?? ""));
@@ -683,22 +701,24 @@ QtObject {
     // Makes the user's changes, then the system ones; callback(error, output)
     function apply(callback: var): void {
         const actions = applyUser();
+        // A wallet that couldn't be made is told of with whatever else happens
+        const withWallet = error => [walletError, error].filter(e => e.length > 0).join("\n");
         if (actions.length === 0) {
-            callback("", "");
+            callback(withWallet(""), "");
             return;
         }
         if (!System.helperAvailable) {
-            callback(i18n("The system part of BigScreen-Clean isn't installed, so services and start-up weren't changed."), "");
+            callback(withWallet(i18n("The system part of BigScreen-Clean isn't installed, so services and start-up weren't changed.")), "");
             return;
         }
         System.runPrivileged(actions, (code, output) => {
             if (code !== 0) {
-                callback(code === 126 || code === 127 ? i18n("The password wasn't given, so services and start-up weren't changed.")
-                                                       : i18n("Some system changes failed."), output);
+                callback(withWallet(code === 126 || code === 127 ? i18n("The password wasn't given, so services and start-up weren't changed.")
+                                                                  : i18n("Some system changes failed.")), output);
                 return;
             }
             root.systemDone(actions);
-            callback("", output);
+            callback(withWallet(""), output);
         });
     }
 
@@ -776,6 +796,14 @@ QtObject {
             }
             System.writeText(tvSoundConf, tvSoundText());
             __useSound(tvSound.card, tvSound.profile, tvSound.port, "");
+        }
+
+        // The wallet with no password; Undo puts the old one back from where it was kept
+        walletError = "";
+        if (walletToMake) {
+            const made = System.makeOpenWallet();
+            if (made.backup.length > 0) next.wallet = { backup: made.backup };
+            walletError = made.error;
         }
 
         if (fileIndexingOff && fileIndexingOn) {
@@ -872,6 +900,9 @@ QtObject {
             System.setStreamingTile(id, false);
         }
         System.removeFavorites(record.favorites ?? []);
+        if (record.wallet) {
+            System.restoreWallet(record.wallet.backup);
+        }
 
         const actions = [];
         if (record.units.length > 0) actions.push("service-enable:" + record.units.join(","));

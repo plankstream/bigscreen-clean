@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: bigscreen-clean\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:22-0800\n"
+"POT-Creation-Date: 2026-12-26 16:38-0800\n"
 "PO-Revision-Date: 2026-12-26 20:42+0000\n"
 "Language: pt_BR\n"
 "MIME-Version: 1.0\n"
@@ -200,27 +200,78 @@ msgstr ""
 "Wi-Fi guardada na carteira pode ser pedida uma vez; salvar a rede para todos "
 "os usuários evita isso."
 
-#: app/qml/CouchPage.qml:38
+#: app/qml/CouchPage.qml:39
+#, kde-format
+msgid "Open saved passwords without asking"
+msgstr "Abrir as senhas salvas sem perguntar"
+
+#: app/qml/CouchPage.qml:42 app/qml/ScreenPage.qml:75 app/qml/ScreenPage.qml:90
+#, kde-format
+msgid "Already so"
+msgstr "Já está assim"
+
+#: app/qml/CouchPage.qml:44
+#, kde-format
+msgid ""
+"KDE's wallet keeps Wi-Fi and app passwords. With no password it never asks "
+"for one on the TV, but anyone using this computer can see them."
+msgstr ""
+"A carteira do KDE guarda as senhas de Wi-Fi e dos aplicativos. Sem senha, "
+"ela nunca pede uma na TV, mas qualquer pessoa que use este computador pode "
+"vê-las."
+
+#: app/qml/CouchPage.qml:48
+#, kde-format
+msgid ""
+"%1 The passwords in it now move over. The old wallet is kept, and Undo "
+"brings it back."
+msgstr ""
+"%1 As senhas que ela tem agora passam para a nova. A carteira antiga é "
+"mantida, e Desfazer a traz de volta."
+
+#: app/qml/CouchPage.qml:49
+#, kde-format
+msgid ""
+"%1 It's locked now, so the passwords in it stay behind: open it below first "
+"to move them. The old wallet is kept, and Undo brings it back."
+msgstr ""
+"%1 Ela está bloqueada agora, então as senhas ficam nela: abra-a abaixo "
+"primeiro para passá-las. A carteira antiga é mantida, e Desfazer a traz de "
+"volta."
+
+#: app/qml/CouchPage.qml:59
+#, kde-format
+msgid "Open the wallet"
+msgstr "Abrir a carteira"
+
+#: app/qml/CouchPage.qml:60
+#, kde-format
+msgid ""
+"Asks for its password once, so the passwords in it move to the new wallet"
+msgstr ""
+"Pede a senha dela uma vez, para que as senhas passem para a carteira nova"
+
+#: app/qml/CouchPage.qml:85
 #, kde-format
 msgid "Turn Bluetooth on at start-up"
 msgstr "Ligar o Bluetooth na inicialização"
 
-#: app/qml/CouchPage.qml:39
+#: app/qml/CouchPage.qml:86
 #, kde-format
 msgid "Already on"
 msgstr "Já está ligado"
 
-#: app/qml/CouchPage.qml:39
+#: app/qml/CouchPage.qml:86
 #, kde-format
 msgid "So Bluetooth remotes and controllers reconnect by themselves"
 msgstr "Para que controles Bluetooth se reconectem sozinhos"
 
-#: app/qml/CouchPage.qml:46
+#: app/qml/CouchPage.qml:93
 #, kde-format
 msgid "Remote and controller settings"
 msgstr "Configurações de controles"
 
-#: app/qml/CouchPage.qml:47
+#: app/qml/CouchPage.qml:94
 #, kde-format
 msgid ""
 "Pair controllers, the TV's own remote over HDMI (CEC) and the phone app, in "
@@ -229,13 +280,13 @@ msgstr ""
 "Pareie controles, o controle remoto da própria TV por HDMI (CEC) e o "
 "aplicativo do celular, nas Configurações do Bigscreen"
 
-#: app/qml/Plan.qml:449
+#: app/qml/Plan.qml:460
 #, kde-format
 msgctxt "@item:inlistbox screen turns off"
 msgid "Never"
 msgstr "Nunca"
 
-#: app/qml/Plan.qml:451
+#: app/qml/Plan.qml:462
 #, kde-format
 msgctxt "@item:inlistbox screen turns off after"
 msgid "After %1 minute"
@@ -243,7 +294,7 @@ msgid_plural "After %1 minutes"
 msgstr[0] "Após %1 minuto"
 msgstr[1] "Após %1 minutos"
 
-#: app/qml/Plan.qml:452
+#: app/qml/Plan.qml:463
 #, kde-format
 msgctxt "@item:inlistbox screen turns off after"
 msgid "After %1 hour"
@@ -251,12 +302,12 @@ msgid_plural "After %1 hours"
 msgstr[0] "Após %1 hora"
 msgstr[1] "Após %1 horas"
 
-#: app/qml/Plan.qml:525
+#: app/qml/Plan.qml:538
 #, kde-format
 msgid "The screen stays on. Plasma Bigscreen keeps the computer awake."
 msgstr "A tela fica ligada. O Plasma Bigscreen mantém o computador acordado."
 
-#: app/qml/Plan.qml:527
+#: app/qml/Plan.qml:540
 #, kde-format
 msgid ""
 "The screen dims, then turns off after %1 minute without input. Video players "
@@ -271,7 +322,7 @@ msgstr[1] ""
 "A tela escurece e depois desliga após %1 minutos sem uso. Os reprodutores de "
 "vídeo a mantêm ligada durante a reprodução."
 
-#: app/qml/Plan.qml:529
+#: app/qml/Plan.qml:542
 #, kde-format
 msgid ""
 "The screen dims, then turns off after %1 hour without input. Video players "
@@ -286,49 +337,49 @@ msgstr[1] ""
 "A tela escurece e depois desliga após %1 horas sem uso. Os reprodutores de "
 "vídeo a mantêm ligada durante a reprodução."
 
-#: app/qml/Plan.qml:531
+#: app/qml/Plan.qml:544
 #, kde-format
 msgid "The screen doesn't lock, so no password is typed on the TV."
 msgstr "A tela não bloqueia, então nenhuma senha é digitada na TV."
 
-#: app/qml/Plan.qml:532
+#: app/qml/Plan.qml:545
 #, kde-format
 msgid "The computer doesn't go to sleep by itself while plugged in."
 msgstr "O computador não suspende sozinho enquanto está na tomada."
 
-#: app/qml/Plan.qml:534
+#: app/qml/Plan.qml:547
 #, kde-format
 msgid "Closing the laptop's lid never puts it to sleep."
 msgstr "Fechar a tampa do notebook nunca o suspende."
 
-#: app/qml/Plan.qml:535
+#: app/qml/Plan.qml:548
 #, kde-format
 msgid "With a TV plugged in, closing the laptop's lid doesn't put it to sleep."
 msgstr "Com uma TV conectada, fechar a tampa do notebook não o suspende."
 
-#: app/qml/Plan.qml:536
+#: app/qml/Plan.qml:549
 #, kde-format
 msgid "Closing the laptop's lid puts it to sleep, even with a TV plugged in."
 msgstr "Fechar a tampa do notebook o suspende, mesmo com uma TV conectada."
 
-#: app/qml/Plan.qml:537
+#: app/qml/Plan.qml:550
 #, kde-format
 msgid "The laptop's own screen turns off while a TV is plugged in."
 msgstr "A tela do próprio notebook desliga enquanto uma TV estiver conectada."
 
-#: app/qml/Plan.qml:539
+#: app/qml/Plan.qml:552
 #, kde-format
 msgid "Full performance while plugged in."
 msgstr "Desempenho máximo enquanto está na tomada."
 
-#: app/qml/Plan.qml:540
+#: app/qml/Plan.qml:553
 #, kde-format
 msgid "Only Plasma acts when the computer is idle (from the next start)."
 msgstr ""
 "Só o Plasma age quando o computador está ocioso (a partir da próxima "
 "inicialização)."
 
-#: app/qml/Plan.qml:541
+#: app/qml/Plan.qml:554
 #, kde-format
 msgid ""
 "The computer starts straight into Plasma Bigscreen as %1 (from the next "
@@ -337,7 +388,36 @@ msgstr ""
 "O computador inicia direto no Plasma Bigscreen como %1 (a partir da próxima "
 "inicialização)."
 
-#: app/qml/Plan.qml:542
+#: app/qml/Plan.qml:556
+#, kde-format
+msgid ""
+"Saved passwords open without asking: KDE's wallet is made with no password."
+msgstr ""
+"As senhas salvas abrem sem perguntar: a carteira do KDE é criada sem senha."
+
+#: app/qml/Plan.qml:557
+#, kde-format
+msgid ""
+"Saved passwords open without asking: KDE's wallet is made again with no "
+"password, with the passwords in it now. The old one is kept, and Undo brings "
+"it back."
+msgstr ""
+"As senhas salvas abrem sem perguntar: a carteira do KDE é criada de novo sem "
+"senha, com as senhas que ela tem agora. A antiga é mantida, e Desfazer a "
+"traz de volta."
+
+#: app/qml/Plan.qml:558
+#, kde-format
+msgid ""
+"Saved passwords open without asking: KDE's wallet is made again with no "
+"password. The passwords in the old one stay there, as it's locked; it's "
+"kept, and Undo brings it back."
+msgstr ""
+"As senhas salvas abrem sem perguntar: a carteira do KDE é criada de novo sem "
+"senha. As senhas da antiga ficam nela, pois está bloqueada; ela é mantida, e "
+"Desfazer a traz de volta."
+
+#: app/qml/Plan.qml:560
 #, kde-format
 msgid ""
 "The battery stops charging at 80%, which slows its wear while the computer "
@@ -346,21 +426,21 @@ msgstr ""
 "A bateria para de carregar em 80%, o que reduz o desgaste enquanto o "
 "computador fica na tomada."
 
-#: app/qml/Plan.qml:543
+#: app/qml/Plan.qml:561
 #, kde-format
 msgid ""
 "Sound plays through the TV, and stays ready so short sounds aren't cut off."
 msgstr ""
 "O som sai pela TV e fica pronto para que sons curtos não sejam cortados."
 
-#: app/qml/Plan.qml:544
+#: app/qml/Plan.qml:562
 #, kde-format
 msgid "%1 are added from %2, so all videos play. Undo leaves them."
 msgstr ""
 "%1 são adicionados a partir do %2, para que todos os vídeos sejam "
 "reproduzidos. Desfazer os mantém."
 
-#: app/qml/Plan.qml:545
+#: app/qml/Plan.qml:563
 #, kde-format
 msgid ""
 "Only one app plays at a time: starting to play in one pauses the others."
@@ -368,55 +448,55 @@ msgstr ""
 "Só um aplicativo reproduz por vez: começar a reproduzir em um pausa os "
 "outros."
 
-#: app/qml/Plan.qml:546
+#: app/qml/Plan.qml:564
 #, kde-format
 msgid "Bluetooth turns on at start-up, so remotes and controllers reconnect."
 msgstr ""
 "O Bluetooth liga na inicialização, para que os controles se reconectem."
 
-#: app/qml/Plan.qml:548
+#: app/qml/Plan.qml:566
 #, kde-format
 msgctxt "@info service name"
 msgid "Turn off: %1"
 msgstr "Desativar: %1"
 
-#: app/qml/Plan.qml:550
+#: app/qml/Plan.qml:568
 #, kde-format
 msgid "Turn off file indexing (search inside files)."
 msgstr "Desativar a indexação de arquivos (pesquisa dentro dos arquivos)."
 
-#: app/qml/Plan.qml:554
+#: app/qml/Plan.qml:572
 #, kde-format
 msgid "Hide %1 app from the TV launcher: %2"
 msgid_plural "Hide %1 apps from the TV launcher: %2"
 msgstr[0] "Ocultar %1 aplicativo do lançador da TV: %2"
 msgstr[1] "Ocultar %1 aplicativos do lançador da TV: %2"
 
-#: app/qml/Plan.qml:558
+#: app/qml/Plan.qml:576
 #, kde-format
 msgid "Show %1 app in the TV launcher again: %2"
 msgid_plural "Show %1 apps in the TV launcher again: %2"
 msgstr[0] "Mostrar de novo %1 aplicativo no lançador da TV: %2"
 msgstr[1] "Mostrar de novo %1 aplicativos no lançador da TV: %2"
 
-#: app/qml/Plan.qml:562
+#: app/qml/Plan.qml:580
 #, kde-format
 msgid "Install %2 (this can take several minutes)."
 msgid_plural "Install %1 apps: %2 (this can take several minutes)."
 msgstr[0] "Instalar %2 (isso pode levar vários minutos)."
 msgstr[1] "Instalar %1 aplicativos: %2 (isso pode levar vários minutos)."
 
-#: app/qml/Plan.qml:567
+#: app/qml/Plan.qml:585
 #, kde-format
 msgid "Add tiles for %1. They open in Google Chrome."
 msgstr "Adicionar blocos para %1. Eles abrem no Google Chrome."
 
-#: app/qml/Plan.qml:571
+#: app/qml/Plan.qml:589
 #, kde-format
 msgid "Remove the tiles for %1."
 msgstr "Remover os blocos de %1."
 
-#: app/qml/Plan.qml:574
+#: app/qml/Plan.qml:592
 #, kde-format
 msgid ""
 "Put these apps on the home screen's Favorites row. They show there the next "
@@ -425,19 +505,19 @@ msgstr ""
 "Colocar estes aplicativos na fileira de Favoritos da tela inicial. Eles "
 "aparecem lá no próximo login."
 
-#: app/qml/Plan.qml:576
+#: app/qml/Plan.qml:594
 #, kde-format
 msgid "Uninstall the hidden apps' packages (you'll see the list first)."
 msgstr ""
 "Desinstalar os pacotes dos aplicativos ocultos (você verá a lista antes)."
 
-#: app/qml/Plan.qml:583
+#: app/qml/Plan.qml:601
 #, kde-format
 msgctxt "@info some app names, and a count of the rest"
 msgid "%1 and %2 more"
 msgstr "%1 e mais %2"
 
-#: app/qml/Plan.qml:691
+#: app/qml/Plan.qml:711
 #, kde-format
 msgid ""
 "The system part of BigScreen-Clean isn't installed, so services and start-up "
@@ -446,19 +526,19 @@ msgstr ""
 "A parte de sistema do BigScreen-Clean não está instalada, então os serviços "
 "e a inicialização não foram alterados."
 
-#: app/qml/Plan.qml:696
+#: app/qml/Plan.qml:716
 #, kde-format
 msgid "The password wasn't given, so services and start-up weren't changed."
 msgstr ""
 "A senha não foi informada, então os serviços e a inicialização não foram "
 "alterados."
 
-#: app/qml/Plan.qml:697
+#: app/qml/Plan.qml:717
 #, kde-format
 msgid "Some system changes failed."
 msgstr "Algumas alterações do sistema falharam."
 
-#: app/qml/Plan.qml:802
+#: app/qml/Plan.qml:830
 #, kde-format
 msgid ""
 "None of the hidden apps can be uninstalled: they're part of Plasma or the "
@@ -467,17 +547,17 @@ msgstr ""
 "Nenhum dos aplicativos ocultos pode ser desinstalado: eles fazem parte do "
 "Plasma ou do sistema."
 
-#: app/qml/Plan.qml:806
+#: app/qml/Plan.qml:834
 #, kde-format
 msgid "The list couldn't be made."
 msgstr "Não foi possível montar a lista."
 
-#: app/qml/Plan.qml:817
+#: app/qml/Plan.qml:845
 #, kde-format
 msgid "Uninstalling failed."
 msgstr "A desinstalação falhou."
 
-#: app/qml/Plan.qml:837
+#: app/qml/Plan.qml:865
 #, kde-format
 msgid "The system changes couldn't be undone."
 msgstr "Não foi possível desfazer as alterações do sistema."
@@ -645,11 +725,6 @@ msgstr ""
 #, kde-format
 msgid "Battery: stop charging at 80%"
 msgstr "Bateria: parar de carregar em 80%"
-
-#: app/qml/ScreenPage.qml:75 app/qml/ScreenPage.qml:90
-#, kde-format
-msgid "Already so"
-msgstr "Já está assim"
 
 #: app/qml/ScreenPage.qml:76
 #, kde-format
@@ -992,10 +1067,57 @@ msgctxt "@info sound format"
 msgid "Dolby Digital Plus"
 msgstr "Dolby Digital Plus"
 
-#: app/system.cpp:592
+#: app/system.cpp:596
 #, kde-format
 msgid "%1 in its own full-screen window"
 msgstr "%1 em sua própria janela de tela cheia"
+
+#: app/wallet.cpp:137
+#, kde-format
+msgid "KDE's wallet service isn't installed."
+msgstr "O serviço de carteira do KDE não está instalado."
+
+#: app/wallet.cpp:147 app/wallet.cpp:339
+#, kde-format
+msgid "The wallet's folder can't be written to."
+msgstr "Não é possível gravar na pasta da carteira."
+
+#: app/wallet.cpp:158 app/wallet.cpp:172 app/wallet.cpp:181 app/wallet.cpp:225
+#, kde-format
+msgid "The wallet service couldn't be started."
+msgstr "Não foi possível iniciar o serviço de carteira."
+
+#: app/wallet.cpp:255
+#, kde-format
+msgid "The wallet service didn't make the new wallet."
+msgstr "O serviço de carteira não criou a carteira nova."
+
+#: app/wallet.cpp:331
+#, kde-format
+msgid "The passwords in the wallet couldn't all be read, so it wasn't changed."
+msgstr ""
+"Não foi possível ler todas as senhas da carteira, então ela não foi alterada."
+
+#: app/wallet.cpp:346
+#, kde-format
+msgid "The old wallet couldn't be moved aside, so it wasn't changed."
+msgstr ""
+"Não foi possível guardar a carteira antiga, então ela não foi alterada."
+
+#: app/wallet.cpp:382
+#, kde-format
+msgid "The new wallet didn't open by itself."
+msgstr "A carteira nova não abriu sozinha."
+
+#: app/wallet.cpp:384
+#, kde-format
+msgid "%1 password couldn't be copied to the new wallet; the old one is kept."
+msgid_plural ""
+"%1 passwords couldn't be copied to the new wallet; the old one is kept."
+msgstr[0] ""
+"%1 senha não pôde ser copiada para a carteira nova; a antiga é mantida."
+msgstr[1] ""
+"%1 senhas não puderam ser copiadas para a carteira nova; a antiga é mantida."
 
 #: data/profiles:2
 #, kde-format

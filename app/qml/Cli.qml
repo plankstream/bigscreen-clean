@@ -91,6 +91,10 @@ QtObject {
     }
 
     function finish(result: var): void {
+        // A wallet that couldn't be made is told of with the rest
+        if (mode === "apply" && Plan.walletError.length > 0) {
+            result.error = [Plan.walletError, result.error ?? ""].filter(e => e.length > 0).join("\n");
+        }
         __result = result;
         leaveWhenIdle();
     }

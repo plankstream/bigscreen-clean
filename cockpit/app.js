@@ -229,6 +229,16 @@ function render() {
         switchRow({ title: "Start straight into Plasma Bigscreen",
                     description: `No sign-in screen at start-up. Anyone who turns it on is signed in as ${status.user}.`,
                     checked: choices.autologin, disabled: !status.helperAvailable, onChange: on => set("autologin", on) }),
+        computer.wallet?.enabled ? switchRow({
+            title: "Open saved passwords without asking",
+            description: computer.walletDone ? "Already so"
+                : "KDE's wallet keeps Wi-Fi and app passwords. With no password it never asks for one on the TV, but anyone using this computer can see them."
+                  + (!computer.wallet.exists ? ""
+                     : computer.wallet.unlocked ? " The passwords in it now move over. The old wallet is kept, and Undo brings it back."
+                     : " It's locked now, so the passwords in it stay behind: open it on the TV first to move them. The old wallet is kept, and Undo brings it back."),
+            checked: choices.walletOpenOn || computer.walletDone, disabled: computer.walletDone,
+            onChange: on => set("walletOpenOn", on),
+        }) : null,
         switchRow({ title: "Turn Bluetooth on at start-up",
                     description: computer.bluetoothOn ? "Already on" : "So Bluetooth remotes and controllers reconnect by themselves",
                     checked: choices.bluetoothAtStart, onChange: on => set("bluetoothAtStart", on) }));
