@@ -465,12 +465,14 @@ QVariantList System::streamingServices()
         m_streaming.append(service);
     }
 
-    // Tiles from before streaming services were files point at icons no longer installed; write them again
+    // Tiles from before streaming services were files point at icons no longer installed, and older ones
+    // let Chrome wait for KDE's wallet; write them again
     for (const QVariant &entry : std::as_const(m_streaming)) {
         const QVariantMap service = entry.toMap();
         const QString path = streamingTilePath(service.value(u"id"_s).toString());
         if (service.value(u"on"_s).toBool() && !service.value(u"missing"_s).toBool()
-            && KDesktopFile(path).readIcon().startsWith(tilePrefix)) {
+            && (KDesktopFile(path).readIcon().startsWith(tilePrefix)
+                || !KDesktopFile(path).desktopGroup().readEntry("Exec").contains(u"--password-store=basic"_s))) {
             setStreamingTile(service.value(u"id"_s).toString(), true);
         }
     }
@@ -577,7 +579,9 @@ bool System::setStreamingTile(const QString &id, bool on)
         if (service.value(u"missing"_s).toBool() || title.isEmpty() || !safeUrl.match(url).hasMatch() || !safeApp.match(app).hasMatch()) {
             return false;
         }
-        // The address goes in double quotes, with % doubled as desktop files ask
+        // The address goes in double quotes, with % doubled as desktop files ask. Chrome keeps its own
+        // passwords: a TV signs in by itself, so KDE's wallet is locked, and Chrome would wait for its
+        // prompt, hidden behind the full-screen window, with a blank page
         QString exec = url;
         exec.replace(u'%', u"%%"_s);
         const QString icon = tilePicture(service);
@@ -585,7 +589,7 @@ bool System::setStreamingTile(const QString &id, bool on)
                              u"Type=Application\n"
                              u"Name=%1\n"
                              u"Comment=%2\n"
-                             u"Exec=flatpak run %3 \"--app=%4\" --start-fullscreen\n"
+                             u"Exec=flatpak run %3 \"--app=%4\" --start-fullscreen --password-store=basic\n"
                              u"Icon=%6\n"
                              u"Categories=AudioVideo;Video;Player;\n"
                              u"X-BigscreenClean-Streaming=%5\n"_s.arg(title,
