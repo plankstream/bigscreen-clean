@@ -12,11 +12,10 @@ Six short steps. Nothing changes until the last one, which lists every change fi
 2. **From the couch.** Optionally start straight into Plasma Bigscreen with no sign-in screen, turn Bluetooth on at start-up so remotes reconnect, turn on an on-screen keyboard for typing with the remote (KDE's Plasma Keyboard, installed if need be; the home overlay's On-screen Keyboard button opens it), and a shortcut to Bigscreen's remote and controller settings. Saved passwords can open without asking: KDE's wallet, which keeps Wi-Fi and app passwords, otherwise asks for its password on the TV when nobody signed in with one. See [Saved passwords](#saved-passwords).
 3. **Services and speed.** Turn off services a TV doesn't need, such as printing, mobile modems and waiting for the network at start-up, plus file indexing. Full performance while plugged in.
 4. **Apps on the TV.** Hide apps that need a mouse and keyboard from the Bigscreen launcher. They stay installed and still show in the desktop session. Uninstalling them is a separate choice, off by default, and shows the package manager's list before anything is removed.
-5. **Apps for the TV.** When the computer's FFmpeg can't play H.264, HEVC or Dolby Digital Plus (openSUSE's own leaves them out), a switch, on by default, adds them with the profile's command (`opi -n codecs` on openSUSE, from Packman); Undo leaves them. Install apps made for the remote: Plank Stream, Aura Browser, VacuumTube (YouTube's TV screen, from Flathub) and PlankSecurity (the doorbell camera, for Home Assistant). The first three are switched on; apps already installed show as installed. Streaming services (Netflix, Prime Video, Disney+, Hulu, HBO Max, Peacock, Apple TV, Angel Studios, UP Faith & Family and Great American Pure Flix come with it, and you can [add your own](#your-own-streaming-services)) can each get a tile, a picture with the service's name, that opens the service's website full screen in Google Chrome from Flathub, which is installed when needed; a mouse, air mouse or KDE Connect helps on those websites. The services limit the picture in a browser on Linux, often to 720p and sometimes lower, as they keep higher quality for devices with hardware copy protection (Widevine L1), which no Linux browser has; nothing on the computer can change that. YouTube (VacuumTube) and your own media in Plank Stream aren't limited. A switch, on by default, puts the apps and services switched on there on the home screen's Favorites row; they show there the next time you log in. Undo removes the apps, tiles and favorites it added.
+5. **Apps for the TV.** When the computer's FFmpeg can't play H.264, HEVC or Dolby Digital Plus (openSUSE's own leaves them out), a switch, on by default, adds them with the profile's command (`opi -n codecs` on openSUSE, from Packman; on Kalpa, the same codecs in a new snapshot); Undo leaves them. Install apps made for the remote: Plank Stream, Aura Browser, VacuumTube (YouTube's TV screen, from Flathub) and PlankSecurity (the doorbell camera, for Home Assistant). The first three are switched on; apps already installed show as installed. Streaming services (Netflix, Prime Video, Disney+, Hulu, HBO Max, Peacock, Apple TV, Angel Studios, UP Faith & Family and Great American Pure Flix come with it, and you can [add your own](#your-own-streaming-services)) can each get a tile, a picture with the service's name, that opens the service's website full screen in Google Chrome from Flathub, which is installed when needed; a mouse, air mouse or KDE Connect helps on those websites. The services limit the picture in a browser on Linux, often to 720p and sometimes lower, as they keep higher quality for devices with hardware copy protection (Widevine L1), which no Linux browser has; nothing on the computer can change that. YouTube (VacuumTube) and your own media in Plank Stream aren't limited. A switch, on by default, puts the apps and services switched on there on the home screen's Favorites row; they show there the next time you log in. Undo removes the apps, tiles and favorites it added.
 6. **Check and apply.** System changes ask for the administrator password once.
 
 **Undo all changes** on the first page puts everything back as it was.
-
 
 ## From another computer: the Cockpit page and the command line
 
@@ -42,17 +41,29 @@ sudo zypper in bigscreen-clean
 
 On Slowroll, use `openSUSE_Slowroll` in the address instead. zypper asks once to trust the repository's signing key. Sign in to Plasma Bigscreen afterwards and it opens by itself.
 
+### On Kalpa
+
+Kalpa's system is read-only, so packages go in with `transactional-update` and take effect after a restart. Plasma Bigscreen isn't there at first, so it goes in too:
+
+```
+sudo zypper ar -f https://download.opensuse.org/repositories/home:nhaas1234:PlankStream/openSUSE_Tumbleweed/ plank-stream
+sudo transactional-update --continue pkg install plasma6-bigscreen bigscreen-clean
+sudo reboot
+```
+
+`--continue` builds on the newest snapshot, so an update Kalpa has installed but not yet started isn't lost. Choose **Plasma Bigscreen** on the login screen afterwards and it opens by itself. On Kalpa it installs and removes apps with `transactional-update` too, so what it changes takes effect at the restart it asks for at the end.
+
 ## How it keeps the TV and the desktop apart
 
 The Bigscreen session reads settings from `~/.config/plasma-bigscreen` before the usual ones, and the desktop session doesn't. Screen, sleep and lock settings are written there, locked with `[$i]` so the desktop's own values don't win in the TV session. Hidden apps use the Bigscreen launcher's own list (`applications-blacklistrc`), the same one its "hide" option uses.
 
-System changes are made by a small helper started through polkit (`pkexec`). It only does the actions in the distribution profile and checks every argument against it: services it lists, a logind drop-in that leaves idle to Plasma, an SDDM drop-in for signing in at start-up, a udev rule for the battery's charge limit, and removing packages that own a menu entry and aren't protected (Plasma, KDE Frameworks, Qt, the package manager and a few more are never removed). Removed packages are locked so updates don't bring them back; Undo unlocks and reinstalls them.
+System changes are made by a small helper started through polkit (`pkexec`). It only does the actions in the distribution profile and checks every argument against it: services it lists, a logind drop-in that leaves idle to Plasma, an SDDM drop-in (or one for Plasma Login Manager, which Kalpa uses) for signing in at start-up, a udev rule for the battery's charge limit, and removing packages that own a menu entry and aren't protected (Plasma, KDE Frameworks, Qt, the package manager and a few more are never removed). Removed packages are locked so updates don't bring them back; Undo unlocks and reinstalls them.
 
 What each change replaced is kept in `~/.local/state/bigscreen-clean/changes.json`.
 
 ## Distributions
 
-openSUSE Tumbleweed and Slowroll for now. Everything distribution-specific (services, package commands, protected packages, apps known to work on a TV) is in one file, [`data/profiles/opensuse.json`](data/profiles/opensuse.json); a profile for another distribution can be added beside it.
+openSUSE Tumbleweed, Slowroll and Kalpa. Everything distribution-specific (services, package commands, protected packages, apps known to work on a TV) is in one file per distribution: [`data/profiles/opensuse.json`](data/profiles/opensuse.json), and [`data/profiles/opensuse-transactional.json`](data/profiles/opensuse-transactional.json) for Kalpa's read-only system, which uses `transactional-update`. A profile for another distribution can be added beside them.
 
 ## Building
 
