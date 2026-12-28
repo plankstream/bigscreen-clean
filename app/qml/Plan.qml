@@ -367,17 +367,37 @@ QtObject {
                 finish();
             }
         };
-        __tvPending++;
-        // One search for every package: installed ones say so, available ones are listed too
-        System.run("zypper", ["--no-refresh", "--non-interactive", "--xmlout", "search", "--match-exact", "--type", "package", "--"].concat(packages), (code, output) => {
-            for (const entry of profileApps.filter(e => e.kind === "package")) {
-                const app = entries.find(a => a.id === entry.id);
-                const match = new RegExp(`<solvable status="([a-z-]+)" name="${entry.package.replace(/[.+]/g, "\\$&")}"`).exec(output);
-                app.available = match !== null;
-                app.installed = match !== null && match[1] === "installed";
-            }
-            done();
-        });
+        const installedQuery = System.profile.packageManager?.installedQuery ?? [];
+        const availableQuery = System.profile.packageManager?.availableQuery ?? [];
+        if (installedQuery.length > 0 && availableQuery.length > 0) {
+            // Two lists of names, one name a line: the installed ones, and the ones the repositories have
+            const names = output => output.split("\n").map(line => line.trim());
+            __tvPending++;
+            System.run(installedQuery[0], installedQuery.slice(1).concat(["--"], packages), (code, installedOutput) => {
+                const installed = names(installedOutput);
+                System.run(availableQuery[0], availableQuery.slice(1).concat(["--"], packages), (code, availableOutput) => {
+                    const available = names(availableOutput);
+                    for (const entry of profileApps.filter(e => e.kind === "package")) {
+                        const app = entries.find(a => a.id === entry.id);
+                        app.installed = installed.includes(entry.package);
+                        app.available = app.installed || available.includes(entry.package);
+                    }
+                    done();
+                });
+            });
+        } else {
+            __tvPending++;
+            // One search for every package: installed ones say so, available ones are listed too
+            System.run("zypper", ["--no-refresh", "--non-interactive", "--xmlout", "search", "--match-exact", "--type", "package", "--"].concat(packages), (code, output) => {
+                for (const entry of profileApps.filter(e => e.kind === "package")) {
+                    const app = entries.find(a => a.id === entry.id);
+                    const match = new RegExp(`<solvable status="([a-z-]+)" name="${entry.package.replace(/[.+]/g, "\\$&")}"`).exec(output);
+                    app.available = match !== null;
+                    app.installed = match !== null && match[1] === "installed";
+                }
+                done();
+            });
+        }
         for (const entry of profileApps.filter(e => e.kind === "flatpak")) {
             __tvPending++;
             System.run("flatpak", ["info", entry.app], code => {

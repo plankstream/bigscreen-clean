@@ -51,6 +51,8 @@ bool checking = false;
 
 const QString LOGIND_DROPIN = u"/etc/systemd/logind.conf.d/50-bigscreen-clean.conf"_s;
 const QString SDDM_DROPIN = u"/etc/sddm.conf.d/50-bigscreen-clean-autologin.conf"_s;
+// Plasma Login Manager, SDDM's successor in Plasma, reads the same settings from its own folder
+const QString PLASMALOGIN_DROPIN = u"/etc/plasmalogin.conf.d/50-bigscreen-clean-autologin.conf"_s;
 const QString BATTERY_RULE = u"/etc/udev/rules.d/90-bigscreen-clean-battery.rules"_s;
 const int BATTERY_LIMIT = 80;
 
@@ -313,7 +315,7 @@ bool doAction(const QJsonObject &profile, const QString &action)
 
     if (verb == u"autologin"_s && args.size() == 1) {
         if (args.first() == u"off"_s) {
-            return removeFile(SDDM_DROPIN);
+            return removeFile(SDDM_DROPIN) && removeFile(PLASMALOGIN_DROPIN);
         }
         const QString user = callingUser();
         const QString session = args.first();
@@ -323,9 +325,12 @@ bool doAction(const QJsonObject &profile, const QString &action)
             err << "no such user or session" << Qt::endl;
             return false;
         }
-        return writeFile(SDDM_DROPIN,
-                         u"# Written by BigScreen-Clean: start straight into the TV session\n"
-                         "[Autologin]\nUser=%1\nSession=%2\nRelogin=false\n"_s.arg(user, session));
+        const QString text = u"# Written by BigScreen-Clean: start straight into the TV session\n"
+                             "[Autologin]\nUser=%1\nSession=%2\nRelogin=false\n"_s.arg(user, session);
+        // For whichever sign-in screen is installed; SDDM when neither can be found
+        const bool plasmaLogin = QFile::exists(u"/usr/bin/plasmalogin"_s);
+        const bool sddm = QFile::exists(u"/usr/bin/sddm"_s) || !plasmaLogin;
+        return (!sddm || writeFile(SDDM_DROPIN, text)) && (!plasmaLogin || writeFile(PLASMALOGIN_DROPIN, text));
     }
 
     if (verb == u"battery-limit"_s && args.size() == 1) {
@@ -365,6 +370,10 @@ bool doAction(const QJsonObject &profile, const QString &action)
         if (args != QStringList{u"install"_s} || command.isEmpty()) {
             return false;
         }
+        // A program shipped with this one is named by "@helperdir@/", for the folder this helper is in
+        if (command.first().startsWith(u"@helperdir@/"_s)) {
+            command.first().replace(0, 11, QCoreApplication::applicationDirPath());
+        }
         const QString tool = codecs.value(u"package"_s).toString();
         if (QStandardPaths::findExecutable(command.first()).isEmpty() && (tool.isEmpty() || !runPackageCommand(profile, u"install"_s, {tool}))) {
             err << command.first() << " isn't installed" << Qt::endl;
@@ -397,7 +406,9 @@ bool doAction(const QJsonObject &profile, const QString &action)
             return runPackageCommand(profile, u"previewRemove"_s, args, true);
         }
         if (restore) {
-            return runPackageCommand(profile, u"unlock"_s, args) && runPackageCommand(profile, u"install"_s, args);
+            // A package that was never locked can still be put back
+            runPackageCommand(profile, u"unlock"_s, args);
+            return runPackageCommand(profile, u"install"_s, args);
         }
         return runPackageCommand(profile, u"remove"_s, args) && runPackageCommand(profile, u"lock"_s, args);
     }

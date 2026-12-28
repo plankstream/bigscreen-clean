@@ -1,0 +1,230 @@
+{
+    "name": "Fedora",
+    "packageManager": {
+        "previewRemove": [
+            "dnf",
+            "--assumeyes",
+            "--setopt=clean_requirements_on_remove=False",
+            "--setopt=tsflags=test",
+            "remove"
+        ],
+        "remove": [
+            "dnf",
+            "--assumeyes",
+            "--setopt=clean_requirements_on_remove=False",
+            "remove"
+        ],
+        "lock": [
+            "dnf",
+            "versionlock",
+            "exclude"
+        ],
+        "unlock": [
+            "dnf",
+            "versionlock",
+            "delete"
+        ],
+        "install": [
+            "dnf",
+            "--assumeyes",
+            "install"
+        ],
+        "owner": [
+            "rpm",
+            "-qf",
+            "--queryformat",
+            "%{NAME}\\n"
+        ],
+        "installedQuery": [
+            "rpm",
+            "-q",
+            "--queryformat",
+            "%{NAME}\\n"
+        ],
+        "availableQuery": [
+            "dnf",
+            "--quiet",
+            "repoquery",
+            "--queryformat",
+            "%{name}\\n"
+        ]
+    },
+    "codecs": {
+        "command": [
+            "@helperdir@/bigscreen-clean-codecs-fedora"
+        ],
+        "package": "",
+        "source": "RPM Fusion"
+    },
+    "keyboard": {
+        "package": "plasma-keyboard",
+        "inputMethod": "/usr/share/applications/org.kde.plasma.keyboard.desktop"
+    },
+    "flatpakPackage": "flatpak",
+    "tvAppInstalls": [
+        {
+            "id": "plank-stream",
+            "kind": "package",
+            "package": "plank-stream",
+            "icon": "io.github.plankstream.PlankStream",
+            "desktopId": "io.github.plankstream.PlankStream",
+            "title": "Plank Stream",
+            "description": "Films, shows and music: your own files, and a Jellyfin server.",
+            "recommended": true
+        },
+        {
+            "id": "aura-browser",
+            "kind": "package",
+            "package": "aura-browser",
+            "icon": "org.kde.aura-browser",
+            "desktopId": "org.kde.aura-browser",
+            "title": "Aura Browser",
+            "description": "KDE's web browser for the TV, used with the remote. Plasma Bigscreen opens web pages in it.",
+            "recommended": true
+        },
+        {
+            "id": "vacuumtube",
+            "kind": "flatpak",
+            "app": "rocks.shy.VacuumTube",
+            "remote": "flathub",
+            "remoteUrl": "https://dl.flathub.org/repo/flathub.flatpakrepo",
+            "icon": "rocks.shy.VacuumTube",
+            "desktopId": "rocks.shy.VacuumTube",
+            "title": "VacuumTube",
+            "description": "YouTube's own TV screen, made for a remote. From Flathub.",
+            "recommended": true
+        },
+        {
+            "id": "planksecurity",
+            "kind": "package",
+            "package": "planksecurity",
+            "icon": "io.github.plankstream.PlankSecurity",
+            "desktopId": "io.github.plankstream.PlankSecurity",
+            "title": "PlankSecurity",
+            "description": "Shows the doorbell camera on the TV when someone rings. Needs Home Assistant.",
+            "recommended": false
+        },
+        {
+            "id": "google-chrome",
+            "kind": "flatpak",
+            "app": "com.google.Chrome",
+            "remote": "flathub",
+            "remoteUrl": "https://dl.flathub.org/repo/flathub.flatpakrepo",
+            "icon": "com.google.Chrome",
+            "desktopId": "com.google.Chrome",
+            "title": "Google Chrome",
+            "description": "The browser the streaming services open in. From Flathub.",
+            "recommended": false,
+            "hidden": true
+        }
+    ],
+    "streamingBrowser": {
+        "install": "google-chrome",
+        "app": "com.google.Chrome"
+    },
+    "services": [
+        {
+            "id": "printing",
+            "units": [
+                "cups.service",
+                "cups.socket",
+                "cups.path"
+            ],
+            "title": "Printing",
+            "description": "The print service (CUPS). Nothing prints from a TV.",
+            "recommended": true
+        },
+        {
+            "id": "modem",
+            "units": [
+                "ModemManager.service"
+            ],
+            "title": "Mobile broadband modems",
+            "description": "Looks for 4G and 5G modems. A TV box is on Wi-Fi or a cable.",
+            "recommended": true
+        },
+        {
+            "id": "wait-online",
+            "units": [
+                "NetworkManager-wait-online.service"
+            ],
+            "title": "Waiting for the network at start-up",
+            "description": "Holds start-up until the network is connected. Apps connect when it's ready, so start-up is faster without it.",
+            "recommended": true
+        },
+        {
+            "id": "mcelog",
+            "units": [
+                "mcelog.service"
+            ],
+            "title": "Hardware error log",
+            "description": "Logs processor and memory errors. Small, and useful when hunting a hardware fault.",
+            "recommended": false
+        },
+        {
+            "id": "smartd",
+            "units": [
+                "smartd.service"
+            ],
+            "title": "Disk health checks",
+            "description": "Watches the disks for signs of failure. Keep it unless the disk is tiny and soldered in.",
+            "recommended": false
+        },
+        {
+            "id": "ssh",
+            "units": [
+                "sshd.service"
+            ],
+            "title": "Remote sign-in (SSH)",
+            "description": "Lets another computer sign in to this one. Keep it if you look after this computer from elsewhere.",
+            "recommended": false
+        }
+    ],
+    "protectedPackages": [
+        "^plasma-",
+        "^kf6-",
+        "^qt6-",
+        "^kwin",
+        "^kinfocenter$",
+        "^kmenuedit$",
+        "^konsole$",
+        "^dolphin$",
+        "^firefox$",
+        "^kde-connect",
+        "^kdeconnectd$",
+        "^spectacle$",
+        "^xwaylandvideobridge$",
+        "^dnfdragora",
+        "^gnome-software$",
+        "^plank-stream$",
+        "^bigscreen-clean$",
+        "^aura-browser$",
+        "^planksecurity$",
+        "^planknotify$",
+        "^planksaver$"
+    ],
+    "tvApps": [
+        "io.github.plankstream.*",
+        "org.kde.plasma.bigscreen.*",
+        "kcm_mediacenter_*",
+        "plasma-bigscreen-*",
+        "aura-browser",
+        "org.kde.aura-browser",
+        "org.kde.plank-player",
+        "org.kde.plank.player",
+        "firefox",
+        "steam",
+        "kodi",
+        "org.jellyfin.*",
+        "com.github.iwalton3.jellyfin-media-player",
+        "com.moonlight_stream.Moonlight",
+        "org.libretro.RetroArch",
+        "net.retroarch.*",
+        "tv.plex.*",
+        "com.spotify.Client",
+        "rocks.shy.VacuumTube",
+        "vacuumtube",
+        "io.github.plankstream.BigscreenClean",
+        "org.mozilla.firefox"
+    ]
+}
