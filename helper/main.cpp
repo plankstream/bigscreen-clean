@@ -91,10 +91,12 @@ QJsonObject loadProfile()
             }
         }
     }
+    // openSUSE's read-only systems (Kalpa, Aeon, MicroOS) change packages through transactional-update
+    const bool transactional = ids.contains(u"microos"_s) || ids.contains(u"opensuse-microos"_s);
     for (const QString &id : std::as_const(ids)) {
         QString name = id;
         if (name.startsWith(u"opensuse"_s) || name == u"suse"_s) {
-            name = u"opensuse"_s;
+            name = transactional ? u"opensuse-transactional"_s : u"opensuse"_s;
         }
         QFile file(dir + u'/' + name + u".json"_s);
         if (file.open(QIODevice::ReadOnly)) {

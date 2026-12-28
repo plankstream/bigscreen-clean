@@ -29,7 +29,7 @@ set(HELPER_PATH "${KDE_INSTALL_FULL_LIBEXECDIR}/bigscreen-clean-helper")
 add_subdirectory(app)
 add_subdirectory(helper)
 
-install(FILES data/profiles/opensuse.json data/profiles/fedora.json DESTINATION ${KDE_INSTALL_DATADIR}/bigscreen-clean/profiles)
+install(FILES data/profiles/opensuse.json data/profiles/opensuse-transactional.json data/profiles/fedora.json DESTINATION ${KDE_INSTALL_DATADIR}/bigscreen-clean/profiles)
 install(FILES io.github.plankstream.BigscreenClean.metainfo.xml DESTINATION ${KDE_INSTALL_METAINFODIR})
 install(FILES io.github.plankstream.BigscreenClean.svg DESTINATION ${KDE_INSTALL_FULL_ICONDIR}/hicolor/scalable/apps/)
 # The streaming services offered: one file each, and its picture. People add their own beside them
