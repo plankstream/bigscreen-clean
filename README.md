@@ -51,6 +51,12 @@ sudo transactional-update --continue pkg install plasma6-bigscreen bigscreen-cle
 sudo reboot
 ```
 
+Or do all of that, plus Plank Stream, PlankSecurity, PlankNotify and PlankSaver, in one line:
+
+```
+curl -fsSL https://raw.githubusercontent.com/plankstream/bigscreen-clean/main/install-kalpa.sh | sudo sh
+```
+
 `--continue` builds on the newest snapshot, so an update Kalpa has installed but not yet started isn't lost. Choose **Plasma Bigscreen** on the login screen afterwards and it opens by itself. On Kalpa it installs and removes apps with `transactional-update` too, so what it changes takes effect at the restart it asks for at the end.
 
 ## How it keeps the TV and the desktop apart
