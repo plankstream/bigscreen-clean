@@ -57,6 +57,8 @@ Or do all of that, plus Plank Stream, PlankSecurity, PlankNotify and PlankSaver,
 curl -fsSL https://raw.githubusercontent.com/plankstream/bigscreen-clean/main/install-kalpa.sh | sudo sh
 ```
 
+To get Cockpit too, with the BigScreen-Clean, PlankNotify and PlankSaver pages, end the line with `sudo sh -s -- --cockpit` instead. Cockpit then answers at `https://<the computer's address>:9090`.
+
 `--continue` builds on the newest snapshot, so an update Kalpa has installed but not yet started isn't lost. Choose **Plasma Bigscreen** on the login screen afterwards and it opens by itself. On Kalpa it installs and removes apps with `transactional-update` too, so what it changes takes effect at the restart it asks for at the end.
 
 ## How it keeps the TV and the desktop apart
