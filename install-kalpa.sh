@@ -7,7 +7,7 @@ set -e
 R=https://download.opensuse.org/repositories/home:/nhaas1234:/PlankStream/openSUSE_Tumbleweed/
 P="plasma6-bigscreen bigscreen-clean plank-stream planksecurity planknotify planksaver"
 E=true
-[ "$1" = --cockpit ] && P="$P cockpit cockpit-bigscreen-clean cockpit-planknotify cockpit-planksaver" && E="systemctl enable cockpit.socket"
+[ "$1" = --cockpit ] && P="$P cockpit cockpit-bigscreen-clean cockpit-planknotify cockpit-planksaver cockpit-planksecurity" && E="systemctl enable cockpit.socket"
 transactional-update -n --continue run sh -c "zypper -n lr plank-stream >/dev/null 2>&1 || zypper -n ar -f $R plank-stream
 zypper -n --gpg-auto-import-keys in $P && $E"
 reboot
