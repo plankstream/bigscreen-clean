@@ -97,6 +97,8 @@ QtObject {
     }
     // Whether the TV apps and streaming tiles switched on go on the home screen's Favorites row
     property bool addToFavorites: true
+    // Whether the remote's arrows move between the buttons on the streaming websites (Chrome's spatial navigation)
+    property bool remoteArrowsOn: true
 
     // Whether tiles can be added: the browser is there, or can be installed
     readonly property bool streamingPossible: streamingBrowser !== null
@@ -163,8 +165,12 @@ QtObject {
 
         // One file each in the streaming folders; a tile whose file was taken away shows too, to remove it
         streamingServices = System.streamingServices().map(service => ({
-            id: service.id, title: service.title, icon: service.icon ?? "", on: service.on === true, missing: service.missing === true
+            id: service.id, title: service.title, icon: service.icon ?? "", on: service.on === true, missing: service.missing === true,
+            arrows: service.arrows === true
         }));
+        // As the tiles there have it; on when there are none yet
+        const tilesThere = streamingServices.filter(service => service.on && !service.missing);
+        remoteArrowsOn = tilesThere.length === 0 || tilesThere.some(service => service.arrows);
         const streaming = {};
         for (const service of streamingServices) {
             streaming[service.id] = service.on;
@@ -504,7 +510,7 @@ QtObject {
     // The choices that can be made, by name, as setChoices() takes them
     readonly property var choiceNames: ["screenOffMinutes", "noScreenLock", "noSleepOnPower", "onlyPlasmaOnIdle", "lidMode",
         "laptopScreenWithTv", "onePlayerAtATime", "codecsOn", "tvSoundOn", "batteryLimitOn", "autologin", "bluetoothAtStart", "keyboardOn", "walletOpenOn", "serviceChoices", "fileIndexingOff",
-        "performanceProfile", "hiddenChoices", "installChoices", "streamingChoices", "addToFavorites"]
+        "performanceProfile", "hiddenChoices", "installChoices", "streamingChoices", "remoteArrowsOn", "addToFavorites"]
 
     // Sets choices from an object such as status().choices gives; names it doesn't know are left out
     function setChoices(choices: var): void {
@@ -630,6 +636,13 @@ QtObject {
         const removing = streamingToRemove();
         if (removing.length > 0) {
             lines.push(i18n("Remove the tiles for %1.", removing.map(service => service.title).join(", ")));
+        }
+        const changing = streamingServices.filter(service => service.on && !service.missing && streamingChoices[service.id]
+                                                             && service.arrows !== remoteArrowsOn);
+        if (changing.length > 0) {
+            const names = changing.map(service => service.title).join(", ");
+            lines.push(remoteArrowsOn ? i18n("The remote's arrows move between the buttons on %1. Close Google Chrome if it's open, so it starts again with this.", names)
+                                      : i18n("The remote's arrows no longer move between the buttons on %1. Close Google Chrome if it's open, so it starts again with this.", names));
         }
         if (favoritesToAdd().length > 0) {
             lines.push(i18n("Put these apps on the home screen's Favorites row. They show there the next time you log in."));
@@ -841,11 +854,11 @@ QtObject {
         // Tiles added here are taken away again by Undo
         const tiles = new Set(next.streamingTiles ?? []);
         for (const service of streamingToAdd()) {
-            if (System.setStreamingTile(service.id, true)) tiles.add(service.id);
+            if (System.setStreamingTile(service.id, true, remoteArrowsOn)) tiles.add(service.id);
         }
         // Tiles kept are written again, for a new name or picture
         for (const service of streamingServices.filter(service => service.on && streamingChoices[service.id])) {
-            System.setStreamingTile(service.id, true);
+            System.setStreamingTile(service.id, true, remoteArrowsOn);
         }
         for (const service of streamingToRemove()) {
             if (System.setStreamingTile(service.id, false)) tiles.delete(service.id);

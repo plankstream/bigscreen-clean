@@ -293,6 +293,12 @@ function render() {
             disabled: service.missing ? !service.on : !computer.streamingPossible && !service.on,
             onChange: on => setIn("streamingChoices", service.id, on),
         })),
+        computer.streamingServices.length > 0 ? switchRow({
+            title: "Move with the remote's arrows on the websites",
+            description: "The arrows move a highlight between each website's buttons and tiles, and OK clicks it (Chrome's spatial navigation). Close Chrome after a change, so it starts again with it.",
+            checked: choices.remoteArrowsOn !== false,
+            onChange: on => set("remoteArrowsOn", on),
+        }) : null,
         computer.streamingServices.length > 0 && !computer.streamingPossible
             ? element("p", { class: "muted small" }, "The browser the tiles open in can't be installed here.") : null,
         element("p", { class: "muted small" }, `To add another service, put a file for it in ${computer.streamingFolder}, as BigScreen-Clean's README describes, and reload this page.`));

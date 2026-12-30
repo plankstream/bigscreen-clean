@@ -380,6 +380,8 @@ QVariantMap readSimpleYaml(const QString &path)
 }
 
 const QString tilePrefix = u"io.github.plankstream.BigscreenClean.stream-"_s;
+// Chrome's spatial navigation: the arrow keys move between the buttons and links of a page
+const QString spatialNavigation = u"--enable-spatial-navigation"_s;
 // A service's id, from its file name, as it goes in the tile's name
 const QRegularExpression safeId(u"^[a-z0-9][a-z0-9-]*$"_s);
 // Only what goes in a desktop file's Exec line inside double quotes: no quotes, dollar signs, backticks or backslashes
@@ -462,6 +464,7 @@ QVariantList System::streamingServices()
         const QString id = service.value(u"id"_s).toString();
         const QString path = streamingTilePath(id);
         service.insert(u"on"_s, QFile::exists(path));
+        service.insert(u"arrows"_s, KDesktopFile(path).desktopGroup().readEntry("Exec").contains(spatialNavigation));
         // For showing in the list: the picture's file, or the icon name
         service.insert(u"icon"_s, service.value(u"pictureFile"_s, service.value(u"iconName"_s, u"video-television"_s)));
         m_streaming.append(service);
@@ -475,7 +478,7 @@ QVariantList System::streamingServices()
         if (service.value(u"on"_s).toBool() && !service.value(u"missing"_s).toBool()
             && (KDesktopFile(path).readIcon().startsWith(tilePrefix)
                 || !KDesktopFile(path).desktopGroup().readEntry("Exec").contains(u"--password-store=basic"_s))) {
-            setStreamingTile(service.value(u"id"_s).toString(), true);
+            setStreamingTile(service.value(u"id"_s).toString(), true, service.value(u"arrows"_s).toBool());
         }
     }
     return m_streaming;
@@ -553,7 +556,7 @@ QString System::tilePicture(const QVariantMap &service) const
     return u"video-television"_s;
 }
 
-bool System::setStreamingTile(const QString &id, bool on)
+bool System::setStreamingTile(const QString &id, bool on, bool arrows)
 {
     const QString path = streamingTilePath(id);
     QVariantMap service;
@@ -583,7 +586,9 @@ bool System::setStreamingTile(const QString &id, bool on)
         }
         // The address goes in double quotes, with % doubled as desktop files ask. Chrome keeps its own
         // passwords: a TV signs in by itself, so KDE's wallet is locked, and Chrome would wait for its
-        // prompt, hidden behind the full-screen window, with a blank page
+        // prompt, hidden behind the full-screen window, with a blank page. Spatial navigation lets the
+        // remote's arrows move between the site's buttons and tiles, and OK click the one highlighted
+        // (Chrome reads it when it starts: one already open keeps what it had)
         QString exec = url;
         exec.replace(u'%', u"%%"_s);
         const QString icon = tilePicture(service);
@@ -591,7 +596,7 @@ bool System::setStreamingTile(const QString &id, bool on)
                              u"Type=Application\n"
                              u"Name=%1\n"
                              u"Comment=%2\n"
-                             u"Exec=flatpak run %3 \"--app=%4\" --start-fullscreen --password-store=basic\n"
+                             u"Exec=flatpak run %3 \"--app=%4\" --start-fullscreen --password-store=basic%7\n"
                              u"Icon=%6\n"
                              u"Categories=AudioVideo;Video;Player;\n"
                              u"X-BigscreenClean-Streaming=%5\n"_s.arg(title,
@@ -599,7 +604,8 @@ bool System::setStreamingTile(const QString &id, bool on)
                                                                        app,
                                                                        exec,
                                                                        id,
-                                                                       icon);
+                                                                       icon,
+                                                                       arrows ? u" "_s + spatialNavigation : QString());
         QDir().mkpath(QFileInfo(path).absolutePath());
         QSaveFile file(path);
         done = file.open(QIODevice::WriteOnly) && file.write(text.toUtf8()) >= 0 && file.commit();

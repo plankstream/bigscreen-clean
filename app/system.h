@@ -88,8 +88,9 @@ public:
     // The streaming services that have a tile in the user's apps, by id
     Q_INVOKABLE QStringList streamingTiles();
     // Adds or removes the tile for a streaming service; it opens the service's website full screen in
-    // the profile's streaming browser. False if it couldn't be done
-    Q_INVOKABLE bool setStreamingTile(const QString &id, bool on);
+    // the profile's streaming browser; with arrows, the remote's arrows move between the website's buttons
+    // (the browser's spatial navigation). False if it couldn't be done
+    Q_INVOKABLE bool setStreamingTile(const QString &id, bool on, bool arrows = true);
 
     // Puts apps on the Bigscreen home screen's Favorites row, after the ones there, by desktop file name
     // without ".desktop"; returns the ones added. The home screen reads the row when it starts
