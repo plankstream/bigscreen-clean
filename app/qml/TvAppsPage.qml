@@ -127,6 +127,20 @@ StepPage {
     BigscreenUI.SwitchDelegate {
         smallDescription: false
         Layout.fillWidth: true
+        visible: streamingRepeater.count > 0 && Plan.auraApp !== null
+        enabled: Plan.auraPossible
+        icon.name: "org.kde.aura-browser"
+        text: i18n("Open streaming services in Aura Browser")
+        description: Plan.auraPossible
+            ? i18n("Aura is made for the remote: the arrows move a pointer over the website, and OK clicks. Protected video plays with the copy protection (Widevine) from Google Chrome, which stays installed for it. Without it, the tiles open in Chrome. Aura is installed if needed. A service that refuses Aura can be switched back here.")
+            : i18n("Aura Browser can't be installed on this computer.")
+        checked: Plan.streamingInAura
+        onToggled: Plan.streamingInAura = checked
+    }
+
+    BigscreenUI.SwitchDelegate {
+        smallDescription: false
+        Layout.fillWidth: true
         Layout.topMargin: Kirigami.Units.gridUnit
         icon.name: "starred-symbolic"
         text: i18n("Put these on the home screen's Favorites row")

@@ -470,7 +470,9 @@ QVariantList System::streamingServices()
         const QString id = service.value(u"id"_s).toString();
         const QString path = streamingTilePath(id);
         service.insert(u"on"_s, QFile::exists(path));
-        service.insert(u"arrows"_s, KDesktopFile(path).desktopGroup().readEntry("Exec").contains(spatialNavigation));
+        const QString exec = KDesktopFile(path).desktopGroup().readEntry("Exec");
+        service.insert(u"arrows"_s, exec.contains(spatialNavigation));
+        service.insert(u"aura"_s, exec.startsWith(QStringLiteral(AURA_STREAM_PATH)));
         // For showing in the list: the picture's file, or the icon name
         service.insert(u"icon"_s, service.value(u"pictureFile"_s, service.value(u"iconName"_s, u"video-television"_s)));
         m_streaming.append(service);
@@ -484,7 +486,7 @@ QVariantList System::streamingServices()
         if (service.value(u"on"_s).toBool() && !service.value(u"missing"_s).toBool()
             && (KDesktopFile(path).readIcon().startsWith(tilePrefix)
                 || !KDesktopFile(path).desktopGroup().readEntry("Exec").contains(u"--password-store=basic"_s))) {
-            setStreamingTile(service.value(u"id"_s).toString(), true, service.value(u"arrows"_s).toBool());
+            setStreamingTile(service.value(u"id"_s).toString(), true, service.value(u"arrows"_s).toBool(), service.value(u"aura"_s).toBool());
         }
     }
     return m_streaming;
@@ -562,7 +564,7 @@ QString System::tilePicture(const QVariantMap &service) const
     return u"video-television"_s;
 }
 
-bool System::setStreamingTile(const QString &id, bool on, bool arrows)
+bool System::setStreamingTile(const QString &id, bool on, bool arrows, bool aura)
 {
     const QString path = streamingTilePath(id);
     QVariantMap service;
@@ -594,24 +596,26 @@ bool System::setStreamingTile(const QString &id, bool on, bool arrows)
         // passwords: a TV signs in by itself, so KDE's wallet is locked, and Chrome would wait for its
         // prompt, hidden behind the full-screen window, with a blank page. Spatial navigation lets the
         // remote's arrows move between the site's buttons and tiles, and OK click the one highlighted
-        // (Chrome reads it when it starts: one already open keeps what it had)
-        QString exec = url;
-        exec.replace(u'%', u"%%"_s);
+        // (Chrome reads it when it starts: one already open keeps what it had). In Aura, which is made for the
+        // remote, through a script that borrows Chrome's Widevine and falls back to Chrome without it
+        QString address = url;
+        address.replace(u'%', u"%%"_s);
+        const QString arrowsOption = arrows ? u" "_s + spatialNavigation : QString();
+        const QString exec = aura ? u"%1 %2 \"%3\"%4"_s.arg(QStringLiteral(AURA_STREAM_PATH), app, address, arrowsOption)
+                                  : u"flatpak run %1 \"--app=%2\" --start-fullscreen --password-store=basic%3"_s.arg(app, address, arrowsOption);
         const QString icon = tilePicture(service);
         const QString text = u"[Desktop Entry]\n"
                              u"Type=Application\n"
                              u"Name=%1\n"
                              u"Comment=%2\n"
-                             u"Exec=flatpak run %3 \"--app=%4\" --start-fullscreen --password-store=basic%7\n"
-                             u"Icon=%6\n"
+                             u"Exec=%3\n"
+                             u"Icon=%5\n"
                              u"Categories=AudioVideo;Video;Player;\n"
-                             u"X-BigscreenClean-Streaming=%5\n"_s.arg(title,
+                             u"X-BigscreenClean-Streaming=%4\n"_s.arg(title,
                                                                        i18n("%1 in its own full-screen window", title),
-                                                                       app,
                                                                        exec,
                                                                        id,
-                                                                       icon,
-                                                                       arrows ? u" "_s + spatialNavigation : QString());
+                                                                       icon);
         QDir().mkpath(QFileInfo(path).absolutePath());
         QSaveFile file(path);
         done = file.open(QIODevice::WriteOnly) && file.write(text.toUtf8()) >= 0 && file.commit();

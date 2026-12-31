@@ -25,6 +25,8 @@ ecm_find_qmlmodule(org.kde.bigscreen.ui 1.0)
 
 set(PROFILE_DIR "${KDE_INSTALL_FULL_DATADIR}/bigscreen-clean/profiles")
 set(HELPER_PATH "${KDE_INSTALL_FULL_LIBEXECDIR}/bigscreen-clean-helper")
+# Streaming tiles open their website in Aura through this, with Widevine from Chrome
+set(AURA_STREAM_PATH "${KDE_INSTALL_FULL_LIBEXECDIR}/bigscreen-clean-aura-stream")
 
 add_subdirectory(app)
 add_subdirectory(helper)

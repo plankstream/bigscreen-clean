@@ -299,6 +299,15 @@ function render() {
             checked: choices.remoteArrowsOn !== false,
             onChange: on => set("remoteArrowsOn", on),
         }) : null,
+        computer.streamingServices.length > 0 && computer.auraPossible !== undefined ? switchRow({
+            title: "Open streaming services in Aura Browser",
+            description: computer.auraPossible
+                ? "Aura is made for the remote. Protected video plays with Widevine from Google Chrome, which stays installed for it; without it, the tiles open in Chrome. Aura is installed if needed."
+                : "Aura Browser can't be installed on this computer.",
+            checked: choices.streamingInAura === true,
+            disabled: !computer.auraPossible,
+            onChange: on => set("streamingInAura", on),
+        }) : null,
         computer.streamingServices.length > 0 && !computer.streamingPossible
             ? element("p", { class: "muted small" }, "The browser the tiles open in can't be installed here.") : null,
         element("p", { class: "muted small" }, `To add another service, put a file for it in ${computer.streamingFolder}, as BigScreen-Clean's README describes, and reload this page.`));

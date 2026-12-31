@@ -52,6 +52,7 @@ target_compile_definitions(bigscreen-clean PRIVATE
     PROJECT_VERSION="${PROJECT_VERSION}"
     PROFILE_DIR="${PROFILE_DIR}"
     HELPER_PATH="${HELPER_PATH}"
+    AURA_STREAM_PATH="${AURA_STREAM_PATH}"
 )
 
 target_link_libraries(bigscreen-clean PRIVATE

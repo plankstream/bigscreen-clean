@@ -99,6 +99,14 @@ QtObject {
     property bool addToFavorites: true
     // Whether the remote's arrows move between the buttons on the streaming websites (Chrome's spatial navigation)
     property bool remoteArrowsOn: true
+    // Whether the streaming tiles open in Aura Browser, with Widevine borrowed from Chrome, rather than in Chrome
+    property bool streamingInAura: false
+    // The profile's TV app entry for Aura, or null
+    readonly property var auraApp: tvAppInstalls.find(app => app.id === "aura-browser") ?? null
+    // Whether Aura is there, or can be installed, for the tiles to open in
+    readonly property bool auraPossible: auraApp !== null && (auraApp.installed || (System.helperAvailable && auraApp.available))
+    // What the tiles are written with
+    readonly property bool tilesInAura: streamingInAura && auraPossible
 
     // Themes from the theme folders: [{ id, title, description, preview, swatches, parts }]
     property var themes: []
@@ -176,11 +184,12 @@ QtObject {
         // One file each in the streaming folders; a tile whose file was taken away shows too, to remove it
         streamingServices = System.streamingServices().map(service => ({
             id: service.id, title: service.title, icon: service.icon ?? "", on: service.on === true, missing: service.missing === true,
-            arrows: service.arrows === true
+            arrows: service.arrows === true, aura: service.aura === true
         }));
         // As the tiles there have it; on when there are none yet
         const tilesThere = streamingServices.filter(service => service.on && !service.missing);
         remoteArrowsOn = tilesThere.length === 0 || tilesThere.some(service => service.arrows);
+        streamingInAura = tilesThere.some(service => service.aura);
 
         themes = System.themes();
         themeChoice = themeNow;
@@ -381,10 +390,11 @@ QtObject {
         const profileApps = System.profile.tvAppInstalls ?? [];
         const packages = profileApps.filter(entry => entry.kind === "package").map(entry => entry.package);
         const done = () => {
-            root.__tvPending--;
-            if (root.__tvPending === 0) {
+            // The results are in place before the count reaches 0, as that says loading is over
+            if (root.__tvPending === 1) {
                 finish();
             }
+            root.__tvPending--;
         };
         const installedQuery = System.profile.packageManager?.installedQuery ?? [];
         const availableQuery = System.profile.packageManager?.availableQuery ?? [];
@@ -435,7 +445,9 @@ QtObject {
     function appsToInstall(): var {
         // The browser comes along when a streaming service needs it
         const browserNeeded = streamingBrowser !== null && streamingToAdd().length > 0;
-        return tvAppInstalls.filter(app => (installChoices[app.id] || (browserNeeded && app === streamingBrowser))
+        // and Aura, when the tiles open in it
+        const auraNeeded = tilesInAura && streamingServices.some(service => streamingChoices[service.id] && !service.missing);
+        return tvAppInstalls.filter(app => (installChoices[app.id] || (browserNeeded && app === streamingBrowser) || (auraNeeded && app === auraApp))
                                            && !app.installed && app.available);
     }
 
@@ -528,7 +540,7 @@ QtObject {
     // The choices that can be made, by name, as setChoices() takes them
     readonly property var choiceNames: ["screenOffMinutes", "noScreenLock", "noSleepOnPower", "onlyPlasmaOnIdle", "lidMode",
         "laptopScreenWithTv", "onePlayerAtATime", "codecsOn", "tvSoundOn", "batteryLimitOn", "autologin", "bluetoothAtStart", "keyboardOn", "walletOpenOn", "serviceChoices", "fileIndexingOff",
-        "performanceProfile", "hiddenChoices", "installChoices", "streamingChoices", "remoteArrowsOn", "addToFavorites", "themeChoice"]
+        "performanceProfile", "hiddenChoices", "installChoices", "streamingChoices", "remoteArrowsOn", "streamingInAura", "addToFavorites", "themeChoice"]
 
     // Sets choices from an object such as status().choices gives; names it doesn't know are left out
     function setChoices(choices: var): void {
@@ -577,6 +589,7 @@ QtObject {
                 tvApps: tvAppInstalls,
                 streamingServices: streamingServices,
                 streamingPossible: streamingPossible,
+                auraPossible: auraPossible,
                 streamingFolder: System.streamingFolder(),
                 themes: themes,
                 themeNow: themeNow,
@@ -654,7 +667,9 @@ QtObject {
         }
         const adding = streamingToAdd();
         if (adding.length > 0) {
-            lines.push(i18n("Add tiles for %1. They open in Google Chrome.", adding.map(service => service.title).join(", ")));
+            const names = adding.map(service => service.title).join(", ");
+            lines.push(tilesInAura ? i18n("Add tiles for %1. They open in Aura Browser, with Google Chrome's Widevine for protected video.", names)
+                                   : i18n("Add tiles for %1. They open in Google Chrome.", names));
         }
         const removing = streamingToRemove();
         if (removing.length > 0) {
@@ -666,6 +681,13 @@ QtObject {
             const names = changing.map(service => service.title).join(", ");
             lines.push(remoteArrowsOn ? i18n("The remote's arrows move between the buttons on %1. Close Google Chrome if it's open, so it starts again with this.", names)
                                       : i18n("The remote's arrows no longer move between the buttons on %1. Close Google Chrome if it's open, so it starts again with this.", names));
+        }
+        const moving = streamingServices.filter(service => service.on && !service.missing && streamingChoices[service.id]
+                                                            && service.aura !== tilesInAura);
+        if (moving.length > 0) {
+            const names = moving.map(service => service.title).join(", ");
+            lines.push(tilesInAura ? i18n("Open %1 in Aura Browser, with Google Chrome's Widevine for protected video.", names)
+                                   : i18n("Open %1 in Google Chrome again.", names));
         }
         if (favoritesToAdd().length > 0) {
             lines.push(i18n("Put these apps on the home screen's Favorites row. They show there the next time you log in."));
@@ -880,11 +902,11 @@ QtObject {
         // Tiles added here are taken away again by Undo
         const tiles = new Set(next.streamingTiles ?? []);
         for (const service of streamingToAdd()) {
-            if (System.setStreamingTile(service.id, true, remoteArrowsOn)) tiles.add(service.id);
+            if (System.setStreamingTile(service.id, true, remoteArrowsOn, tilesInAura)) tiles.add(service.id);
         }
         // Tiles kept are written again, for a new name or picture
         for (const service of streamingServices.filter(service => service.on && streamingChoices[service.id])) {
-            System.setStreamingTile(service.id, true, remoteArrowsOn);
+            System.setStreamingTile(service.id, true, remoteArrowsOn, tilesInAura);
         }
         for (const service of streamingToRemove()) {
             if (System.setStreamingTile(service.id, false)) tiles.delete(service.id);
