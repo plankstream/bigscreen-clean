@@ -305,7 +305,7 @@ function render() {
 
     const themes = computer.themes ?? [];
     const themeNow = computer.themeNow ?? "";
-    const parts = { colors: "colours", wallpaper: "wallpaper", sounds: "navigation sounds", icons: "icons" };
+    const parts = { colors: "colours", wallpaper: "wallpaper", movingWallpaper: "moving wallpaper", sounds: "navigation sounds", icons: "icons" };
     const chosen = themes.find(theme => theme.id === choices.themeChoice);
     fill($("#look"),
         themes.length > 0 ? selectRow({

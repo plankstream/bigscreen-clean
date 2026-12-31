@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 BigScreen-Clean contributors
+    SPDX-License-Identifier: GPL-2.0-or-later
+-->
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd" >
+  <kcfgfile name=""/>
+
+  <group name="General">
+    <!-- A JSON list of {"source": file URL, "effect": still|drift|across|twinkle|glow}, back to front -->
+    <entry name="Layers" type="String">
+      <label>The picture's layers and how each moves</label>
+      <default>[]</default>
+    </entry>
+    <entry name="Still" type="Bool">
+      <label>Keep the picture still</label>
+      <default>false</default>
+    </entry>
+  </group>
+
+</kcfg>

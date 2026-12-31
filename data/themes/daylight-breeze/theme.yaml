@@ -1,0 +1,8 @@
+# A theme for BigScreen-Clean. See the README, "Your own themes".
+name: "Daylight Breeze"
+description: "Daylight, with clouds passing and the hills swaying slowly."
+order: 40
+colors: BigscreenDaylight.colors
+layers: sky.svg still, sun.svg glow, clouds.svg across, hills-far.svg drift, hills-middle.svg drift, hills-near.svg drift
+preview: preview.svg
+sounds: standard

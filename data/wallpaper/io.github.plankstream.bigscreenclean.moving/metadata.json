@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "BigScreen-Clean contributors"
+            }
+        ],
+        "Category": "",
+        "Description": "A picture in layers that move gently, set by a BigScreen-Clean theme",
+        "Icon": "preferences-desktop-wallpaper",
+        "Id": "io.github.plankstream.bigscreenclean.moving",
+        "License": "GPL-2.0-or-later",
+        "Name": "Moving Picture",
+        "Website": "https://github.com/plankstream/bigscreen-clean"
+    },
+    "X-KDE-ParentApp": "org.kde.plasmashell"
+}

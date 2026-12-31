@@ -35,6 +35,7 @@ StepPage {
         const words = {
             colors: i18nc("@item part of a theme", "colours"),
             wallpaper: i18nc("@item part of a theme", "wallpaper"),
+            movingWallpaper: i18nc("@item part of a theme", "moving wallpaper"),
             sounds: i18nc("@item part of a theme", "navigation sounds"),
             icons: i18nc("@item part of a theme", "icons")
         };

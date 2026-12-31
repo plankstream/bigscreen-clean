@@ -13,7 +13,7 @@ Seven short steps. Nothing changes until the last one, which lists every change 
 3. **Services and speed.** Turn off services a TV doesn't need, such as printing, mobile modems and waiting for the network at start-up, plus file indexing. Full performance while plugged in.
 4. **Apps on the TV.** Hide apps that need a mouse and keyboard from the Bigscreen launcher. They stay installed and still show in the desktop session. Uninstalling them is a separate choice, off by default, and shows the package manager's list before anything is removed.
 5. **Apps for the TV.** When the computer's FFmpeg can't play H.264, HEVC or Dolby Digital Plus (openSUSE's own leaves them out), a switch, on by default, adds them with the profile's command (`opi -n codecs` on openSUSE, from Packman; on Kalpa, the same codecs in a new snapshot); Undo leaves them. Install apps made for the remote: Plank Stream, Aura Browser, VacuumTube (YouTube's TV screen, from Flathub) and PlankSecurity (the doorbell camera, for Home Assistant). The first three are switched on; apps already installed show as installed. Streaming services (Netflix, Prime Video, Disney+, Hulu, HBO Max, Peacock, Apple TV, Angel Studios, UP Faith & Family and Great American Pure Flix come with it, and you can [add your own](#your-own-streaming-services)) can each get a tile, a picture with the service's name, that opens the service's website full screen in Google Chrome from Flathub, which is installed when needed. A switch, on by default, lets the remote's arrows move a highlight between the website's buttons and tiles (Chrome's spatial navigation), and OK click the one highlighted; changing it rewrites the tiles there, and takes effect once Chrome starts again. A mouse, air mouse or KDE Connect still helps where a website doesn't go along. The services limit the picture in a browser on Linux, often to 720p and sometimes lower, as they keep higher quality for devices with hardware copy protection (Widevine L1), which no Linux browser has; nothing on the computer can change that. YouTube (VacuumTube) and your own media in Plank Stream aren't limited. A switch, on by default, puts the apps and services switched on there on the home screen's Favorites row; they show there the next time you log in. Undo removes the apps, tiles and favorites it added.
-6. **Look.** Pick a theme: colours, wallpaper, navigation sounds and icons that go together. Bigscreen Standard (Plasma Bigscreen's own look), Midnight, Theater and Daylight come with it, and you can [add your own](#your-own-themes). Colours change at once; the wallpaper changes at once while Plasma Bigscreen is running, otherwise the next time it starts; the sounds from the next sign-in. Sounds of your own in `~/.local/share/sounds/plasma-bigscreen/` are kept aside, and Undo puts them and the look from before back.
+6. **Look.** Pick a theme: colours, wallpaper, navigation sounds and icons that go together. Bigscreen Standard (Plasma Bigscreen's own look), Midnight, Theater and Daylight come with it, and with a wallpaper that moves gently, Daylight Breeze, Starry Night, Northern Lights and Theater Spotlight, and you can [add your own](#your-own-themes). Colours change at once; the wallpaper changes at once while Plasma Bigscreen is running, otherwise the next time it starts; the sounds from the next sign-in. Sounds of your own in `~/.local/share/sounds/plasma-bigscreen/` are kept aside, and Undo puts them and the look from before back.
 7. **Check and apply.** System changes ask for the administrator password once.
 
 **Undo all changes** on the first page puts everything back as it was.
@@ -170,6 +170,7 @@ Each part is optional: a part the theme leaves out stays as it is.
 | `description:` | A sentence under the name. |
 | `colors:` | A KDE colour scheme: a `.colors` file in the folder, or the name of an installed one (`BreezeDark`, `BreezeLight`). To make one, set up the colours in the desktop's System Settings, Colours, save it, and copy its file from `~/.local/share/color-schemes/`. |
 | `wallpaper:` | A picture in the folder (`.jpg`, `.png`, `.webp` or `.svg`), or `standard` for Plasma Bigscreen's slideshow. 3840×2160 or 1920×1080 looks best. |
+| `layers:` | A wallpaper that moves gently, in place of `wallpaper:`. See [Moving wallpapers](#moving-wallpapers). |
 | `sounds:` | Navigation sounds: put `moving.wav` (the highlight moving) and `clicked.wav` (OK) in the folder; no line is needed. `standard` brings back Plasma Bigscreen's own. Keep them short, a tenth of a second or so. |
 | `icons:` | The name of an installed icon theme (`breeze`, `breeze-dark`). |
 | `preview:` | A picture for the list, if not the wallpaper. |
@@ -177,6 +178,24 @@ Each part is optional: a part the theme leaves out stays as it is.
 | `hidden:` | `true` hides a theme installed for everyone, from a folder of the same name in your own. |
 
 Lines starting with `#` are notes and are skipped. A folder of yours with the same name as an installed theme replaces it. A theme that's wrong (no name, or a folder name with capitals or spaces) is skipped.
+
+### Moving wallpapers
+
+A moving wallpaper is a picture in layers, back to front, each moving in its own way. Make each layer a picture of the whole screen, transparent where the layers behind should show (an `.svg`, or a `.png` with transparency), and list them, with how each moves, separated by commas:
+
+```yaml
+layers: sky.svg, sun.svg glow, clouds.svg across, hills-far.svg drift, hills-near.svg drift
+```
+
+| Movement | What it does |
+| --- | --- |
+| `still` | Doesn't move (the same as leaving it out). Good for the sky at the back. |
+| `drift` | Sways slowly. Layers further forward sway further, which gives the picture depth. Keep anything important away from the edges, as a little of them is cut off. |
+| `across` | Slides slowly sideways and comes round again, for clouds or mist. Its left and right edges should match. |
+| `twinkle` | Fades a little and back, for stars. Two star layers twinkle out of step. |
+| `glow` | Brightens and grows a touch and back, for the sun or a spotlight. |
+
+BigScreen-Clean's own wallpaper, Moving Picture, draws them; it comes with BigScreen-Clean. Each layer is drawn once and only moved, a few times a second, and it holds still while an app is in front of the home screen. On a computer without a graphics chip (or a virtual machine), drawing it still keeps the processor busy while the home screen shows, so pick a still theme there. Nothing moves when Plasma's animations are turned off (Animation speed set to Instant in System Settings). If movement bothers you, pick one of the still themes. Give such a theme a `preview:` picture of all the layers together, for the list.
 
 The themes that come with BigScreen-Clean are in [`data/themes/`](data/themes/), as examples. To share one, open a pull request adding its folder there, with pictures and sounds you made yourself.
 

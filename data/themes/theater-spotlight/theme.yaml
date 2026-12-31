@@ -1,0 +1,7 @@
+# A theme for BigScreen-Clean. See the README, "Your own themes".
+name: "Theater Spotlight"
+description: "The Theater curtain, with the spotlight breathing and dust floating in its light."
+order: 70
+colors: BigscreenTheater.colors
+layers: curtain.svg still, spotlight.svg glow, dust.svg drift
+preview: preview.svg

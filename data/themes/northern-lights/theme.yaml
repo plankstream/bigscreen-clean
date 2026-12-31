@@ -1,0 +1,7 @@
+# A theme for BigScreen-Clean. See the README, "Your own themes".
+name: "Northern Lights"
+description: "Green and violet lights rippling over a winter night, with soft chimes."
+order: 60
+colors: BigscreenAurora.colors
+layers: sky.svg still, stars.svg twinkle, lights-violet.svg glow, lights-green.svg drift, snow-hills.svg drift
+preview: preview.svg

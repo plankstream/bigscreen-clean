@@ -20,6 +20,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QProcess>
@@ -46,6 +47,9 @@ const QString standardScheme = u"BreezeDark"_s;
 const QString standardIcons = u"breeze"_s;
 const QString homeScreen = u"org.kde.bigscreen.homescreen"_s;
 const QString appletsFile = u"plasma-org.kde.plasma.bigscreen-appletsrc"_s;
+// BigScreen-Clean's own wallpaper, for a picture in layers that move
+const QString movingPlugin = u"io.github.plankstream.bigscreenclean.moving"_s;
+const QStringList layerEffects{u"still"_s, u"drift"_s, u"across"_s, u"twinkle"_s, u"glow"_s};
 
 QString dataHome()
 {
@@ -280,6 +284,28 @@ QVariantMap standardWallpaper()
     return {{u"plugin"_s, u"org.kde.slideshow"_s}, {u"config"_s, QVariantMap{{u"SlidePaths"_s, paths}, {u"SlideInterval"_s, 480}}}};
 }
 
+bool movingPluginInstalled()
+{
+    return !QStandardPaths::locate(QStandardPaths::GenericDataLocation, u"plasma/wallpapers/"_s + movingPlugin + u"/metadata.json"_s).isEmpty();
+}
+
+// "sky.svg, clouds.svg across, hills.svg drift": the files beside it, back to front, each with how it moves
+QVariantList readLayers(const QDir &dir, const QString &line)
+{
+    QVariantList layers;
+    for (const QString &item : line.split(u',', Qt::SkipEmptyParts)) {
+        const QStringList words = item.simplified().split(u' ');
+        const QString file = fileBeside(dir, words.value(0), pictureSuffixes);
+        if (file.isEmpty()) {
+            qWarning().noquote() << "Theme" << dir.path() << ": no picture" << words.value(0) << "for a layer";
+            return {};
+        }
+        const QString effect = words.value(1, u"still"_s).toLower();
+        layers.append(QVariantMap{{u"file"_s, file}, {u"effect"_s, layerEffects.contains(effect) ? effect : u"still"_s}});
+    }
+    return layers;
+}
+
 // Moves a file, replacing what's there
 bool moveFile(const QString &from, const QString &to)
 {
@@ -347,7 +373,18 @@ QVariantList System::themes()
             // The wallpaper: a picture beside it, or "standard" for Bigscreen's own slideshow
             const QString wallpaper = yaml.value(u"wallpaper"_s).toString();
             const QString wallpaperFile = fileBeside(dir, wallpaper, pictureSuffixes);
-            if (!wallpaperFile.isEmpty()) {
+            // Or a picture in layers that move, with BigScreen-Clean's own wallpaper
+            const QString layersLine = yaml.value(u"layers"_s).toString();
+            const QVariantList layers = layersLine.isEmpty() ? QVariantList() : readLayers(dir, layersLine);
+            if (!layersLine.isEmpty() && (layers.isEmpty() || !movingPluginInstalled())) {
+                qWarning().noquote() << "Skipping theme" << dir.path()
+                                     << (layers.isEmpty() ? ": a picture its layers name is missing" : ": the moving wallpaper isn't installed");
+                continue;
+            }
+            if (!layers.isEmpty()) {
+                theme.insert(u"layers"_s, layers);
+                parts.append(u"movingWallpaper"_s);
+            } else if (!wallpaperFile.isEmpty()) {
                 theme.insert(u"wallpaperFile"_s, wallpaperFile);
                 parts.append(u"wallpaper"_s);
             } else if (wallpaper == u"standard"_s) {
@@ -384,7 +421,8 @@ QVariantList System::themes()
             theme.insert(u"parts"_s, parts);
             // The picture shown for it: its own preview, or its wallpaper
             const QString preview = fileBeside(dir, yaml.value(u"preview"_s).toString(), pictureSuffixes);
-            theme.insert(u"preview"_s, preview.isEmpty() ? wallpaperFile : preview);
+            const QString firstLayer = layers.isEmpty() ? QString() : layers.constFirst().toMap().value(u"file"_s).toString();
+            theme.insert(u"preview"_s, !preview.isEmpty() ? preview : !wallpaperFile.isEmpty() ? wallpaperFile : firstLayer);
             byId.insert(id, theme);
         }
     }
@@ -456,6 +494,29 @@ QVariantMap System::applyTheme(const QString &id)
             const QVariantMap wallpaper{{u"plugin"_s, u"org.kde.image"_s}, {u"config"_s, QVariantMap{{u"Image"_s, QUrl::fromLocalFile(copy).toString()}}}};
             result.insert(u"wallpaperLater"_s, !setWallpaper(wallpaper));
         }
+    } else if (theme.contains(u"layers"_s)) {
+        // Each layer copied into a folder of its own, and the wallpaper told which, back to front
+        const QString folder = dataHome() + u"/bigscreen-clean/wallpapers/"_s + id;
+        QDir(folder).removeRecursively();
+        QDir().mkpath(folder);
+        QStringList copies;
+        QJsonArray layers;
+        for (const QVariant &entry : theme.value(u"layers"_s).toList()) {
+            const QVariantMap layer = entry.toMap();
+            const QString file = layer.value(u"file"_s).toString();
+            const QString copy = folder + u'/' + QFileInfo(file).fileName();
+            if (!QFileInfo::exists(copy) && !QFile::copy(file, copy)) {
+                continue;
+            }
+            if (!copies.contains(copy)) {
+                copies.append(copy);
+            }
+            layers.append(QJsonObject{{u"source"_s, QUrl::fromLocalFile(copy).toString()}, {u"effect"_s, layer.value(u"effect"_s).toString()}});
+        }
+        result.insert(u"wallpapers"_s, copies);
+        const QVariantMap wallpaper{{u"plugin"_s, movingPlugin},
+                                    {u"config"_s, QVariantMap{{u"Layers"_s, QString::fromUtf8(QJsonDocument(layers).toJson(QJsonDocument::Compact))}}}};
+        result.insert(u"wallpaperLater"_s, !setWallpaper(wallpaper));
     } else if (theme.value(u"wallpaperStandard"_s).toBool()) {
         result.insert(u"wallpaperLater"_s, !setWallpaper(standardWallpaper()));
     }
@@ -523,6 +584,11 @@ void System::restoreLook(const QVariantMap &before, const QVariantMap &applied)
         for (const QString &file : applied.value(key).toStringList()) {
             if (file.startsWith(ours) && !file.contains(u"/../"_s)) {
                 QFile::remove(file);
+                // A moving wallpaper's folder, once its layers are gone
+                const QString folder = QFileInfo(file).absolutePath();
+                if (folder.startsWith(dataHome() + u"/bigscreen-clean/wallpapers/"_s)) {
+                    QDir().rmdir(folder);
+                }
             }
         }
     }

@@ -39,7 +39,10 @@ install(FILES ${STREAMING_FILES} DESTINATION ${KDE_INSTALL_DATADIR}/bigscreen-cl
 # The themes offered: one folder each, with the parts it changes. People add their own beside them in
 # ~/.local/share/bigscreen-clean/themes.
 install(DIRECTORY data/themes/ DESTINATION ${KDE_INSTALL_DATADIR}/bigscreen-clean/themes
-        FILES_MATCHING PATTERN "theme.yaml" PATTERN "*.colors" PATTERN "*.svg" PATTERN "*.png" PATTERN "*.jpg" PATTERN "*.wav")
+        FILES_MATCHING PATTERN "theme.yaml" PATTERN "*.colors" PATTERN "*.svg" PATTERN "*.png" PATTERN "*.jpg" PATTERN "*.jpeg" PATTERN "*.webp" PATTERN "*.wav")
+# The moving wallpaper, for themes whose picture comes in layers that move
+install(DIRECTORY data/wallpaper/io.github.plankstream.bigscreenclean.moving DESTINATION ${KDE_INSTALL_DATADIR}/plasma/wallpapers
+        FILES_MATCHING PATTERN "metadata.json" PATTERN "*.qml" PATTERN "*.xml")
 install(PROGRAMS data/io.github.plankstream.BigscreenClean.desktop DESTINATION ${KDE_INSTALL_APPDIR})
 install(FILES data/io.github.plankstream.BigscreenClean.autostart.desktop DESTINATION ${KDE_INSTALL_AUTOSTARTDIR} RENAME io.github.plankstream.BigscreenClean.desktop)
 install(FILES data/io.github.plankstream.BigscreenClean.displays.desktop DESTINATION ${KDE_INSTALL_AUTOSTARTDIR})

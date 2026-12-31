@@ -1,0 +1,7 @@
+# A theme for BigScreen-Clean. See the README, "Your own themes".
+name: "Starry Night"
+description: "Midnight's deep blue, with stars that twinkle over still mountains."
+order: 50
+colors: BigscreenMidnight.colors
+layers: sky.svg still, stars-faint.svg still, stars-a.svg twinkle, stars-b.svg twinkle, mountains-far.svg drift, mountains-near.svg drift
+preview: preview.svg
