@@ -390,6 +390,12 @@ const QRegularExpression safeIconName(u"^[A-Za-z0-9][A-Za-z0-9._-]*$"_s);
 const QRegularExpression safeColor(u"^#[0-9A-Fa-f]{6}$"_s);
 }
 
+// For the themes, in their own file
+QVariantMap readThemeYaml(const QString &path)
+{
+    return readSimpleYaml(path);
+}
+
 QString System::streamingFolder() const
 {
     return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/bigscreen-clean/streaming"_s;

@@ -1,0 +1,6 @@
+# A theme for BigScreen-Clean. See the README, "Your own themes".
+name: "Theater"
+description: "Black and gold, like a cinema before the film, with warm, low clicks."
+order: 20
+colors: BigscreenTheater.colors
+wallpaper: wallpaper.svg

@@ -1,0 +1,7 @@
+# A theme for BigScreen-Clean. See the README, "Your own themes".
+name: "Daylight"
+description: "Light and fresh, for a bright room."
+order: 30
+colors: BigscreenDaylight.colors
+wallpaper: wallpaper.svg
+sounds: standard

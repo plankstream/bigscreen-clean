@@ -8,6 +8,7 @@ qt_add_executable(bigscreen-clean
     mediawatcher.h
     system.cpp
     system.h
+    themes.cpp
     wallet.cpp
 )
 
@@ -32,6 +33,7 @@ ecm_target_qml_sources(bigscreen-clean SOURCES
     qml/ReviewPage.qml
     qml/ScreenPage.qml
     qml/ServicesPage.qml
+    qml/ThemePage.qml
     qml/TvAppsPage.qml
     qml/WelcomePage.qml
 )

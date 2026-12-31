@@ -1,0 +1,6 @@
+# A theme for BigScreen-Clean. See the README, "Your own themes".
+name: "Midnight"
+description: "Deep blue with a starry sky and soft, high clicks."
+order: 10
+colors: BigscreenMidnight.colors
+wallpaper: wallpaper.svg

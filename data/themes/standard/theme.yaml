@@ -1,0 +1,8 @@
+# A theme for BigScreen-Clean. See the README, "Your own themes".
+name: "Bigscreen Standard"
+description: "Plasma Bigscreen's own look: Breeze Dark, the wallpaper slideshow and its sounds."
+order: 0
+colors: BreezeDark
+wallpaper: standard
+sounds: standard
+icons: breeze

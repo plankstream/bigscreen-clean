@@ -100,6 +100,16 @@ QtObject {
     // Whether the remote's arrows move between the buttons on the streaming websites (Chrome's spatial navigation)
     property bool remoteArrowsOn: true
 
+    // Themes from the theme folders: [{ id, title, description, preview, swatches, parts }]
+    property var themes: []
+    // The theme put on by BigScreen-Clean and still in use, by id, or "" for none
+    readonly property string themeNow: record?.theme?.current ?? ""
+    // The theme to use: themeNow keeps the look as it is
+    property string themeChoice: ""
+    function themeTitle(id: string): string {
+        return themes.find(theme => theme.id === id)?.title ?? id;
+    }
+
     // Whether tiles can be added: the browser is there, or can be installed
     readonly property bool streamingPossible: streamingBrowser !== null
         && (streamingBrowser.installed || (System.helperAvailable && streamingBrowser.available))
@@ -171,6 +181,9 @@ QtObject {
         // As the tiles there have it; on when there are none yet
         const tilesThere = streamingServices.filter(service => service.on && !service.missing);
         remoteArrowsOn = tilesThere.length === 0 || tilesThere.some(service => service.arrows);
+
+        themes = System.themes();
+        themeChoice = themeNow;
         const streaming = {};
         for (const service of streamingServices) {
             streaming[service.id] = service.on;
@@ -432,6 +445,11 @@ QtObject {
         streamingChoices = choices;
     }
 
+    // The theme to put on, or null when the look stays as it is
+    function themeToApply(): var {
+        return themeChoice !== themeNow && themeChoice.length > 0 ? themes.find(theme => theme.id === themeChoice) ?? null : null;
+    }
+
     function streamingToAdd(): var {
         return streamingServices.filter(service => streamingChoices[service.id] && !service.on);
     }
@@ -510,7 +528,7 @@ QtObject {
     // The choices that can be made, by name, as setChoices() takes them
     readonly property var choiceNames: ["screenOffMinutes", "noScreenLock", "noSleepOnPower", "onlyPlasmaOnIdle", "lidMode",
         "laptopScreenWithTv", "onePlayerAtATime", "codecsOn", "tvSoundOn", "batteryLimitOn", "autologin", "bluetoothAtStart", "keyboardOn", "walletOpenOn", "serviceChoices", "fileIndexingOff",
-        "performanceProfile", "hiddenChoices", "installChoices", "streamingChoices", "remoteArrowsOn", "addToFavorites"]
+        "performanceProfile", "hiddenChoices", "installChoices", "streamingChoices", "remoteArrowsOn", "addToFavorites", "themeChoice"]
 
     // Sets choices from an object such as status().choices gives; names it doesn't know are left out
     function setChoices(choices: var): void {
@@ -528,6 +546,8 @@ QtObject {
                 root[name] = merged;
             } else if (typeof root[name] === "number") {
                 root[name] = Number(value);
+            } else if (typeof root[name] === "string") {
+                root[name] = String(value);
             } else {
                 root[name] = value === true;
             }
@@ -558,6 +578,9 @@ QtObject {
                 streamingServices: streamingServices,
                 streamingPossible: streamingPossible,
                 streamingFolder: System.streamingFolder(),
+                themes: themes,
+                themeNow: themeNow,
+                themesFolder: System.themesFolder(),
                 fileIndexingOn: fileIndexingOn,
                 bluetoothOn: bluetoothOn,
                 keyboardPossible: keyboard !== null,
@@ -646,6 +669,9 @@ QtObject {
         }
         if (favoritesToAdd().length > 0) {
             lines.push(i18n("Put these apps on the home screen's Favorites row. They show there the next time you log in."));
+        }
+        if (themeToApply()) {
+            lines.push(i18n("Use the %1 theme. Its wallpaper changes at once in Plasma Bigscreen, otherwise the next time it starts; its sounds from the next sign-in.", themeTitle(themeChoice)));
         }
         if (uninstallHidden && hiddenApps().length > 0) lines.push(i18n("Uninstall the hidden apps' packages (you'll see the list first)."));
         return lines;
@@ -871,6 +897,20 @@ QtObject {
             next.favorites = (next.favorites ?? []).filter(id => !removedTiles.includes(id));
         }
 
+        // A theme: the look before the first one is kept for Undo, with everything copied for any of them
+        if (themeToApply()) {
+            if (!next.theme) {
+                next.theme = { before: System.currentLook(), schemes: [], wallpapers: [], soundsKept: false };
+            }
+            const applied = System.applyTheme(themeChoice);
+            if (applied.ok) {
+                next.theme.current = themeChoice;
+                next.theme.schemes = [...new Set(next.theme.schemes.concat(applied.schemes))];
+                next.theme.wallpapers = [...new Set(next.theme.wallpapers.concat(applied.wallpapers))];
+                next.theme.soundsKept = next.theme.soundsKept || applied.soundsKept;
+            }
+        }
+
         // Sound through the TV: what it was is kept the first time
         if (tvSoundOn && tvSound !== null && !tvSoundDone) {
             if (!next.sound) {
@@ -984,6 +1024,9 @@ QtObject {
         System.removeFavorites(record.favorites ?? []);
         if (record.wallet) {
             System.restoreWallet(record.wallet.backup);
+        }
+        if (record.theme) {
+            System.restoreLook(record.theme.before, record.theme);
         }
 
         const actions = [];

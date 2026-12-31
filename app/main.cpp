@@ -4,6 +4,7 @@
 #include "translations.h"
 #include "displaywatcher.h"
 #include "mediawatcher.h"
+#include "system.h"
 
 #include <KAboutData>
 #include <KLocalizedQmlContext>
@@ -160,6 +161,10 @@ int main(int argc, char *argv[])
     }
 
     if (parser.isSet(firstRun)) {
+        // A theme's wallpaper chosen while Bigscreen wasn't running goes on its home screen once it's there
+        if (bigscreenSession) {
+            System::applyLaterWallpaper(120);
+        }
         // Started at sign-in: only once, and never in the desktop session
         const QSettings settings;
         if (!bigscreenSession || settings.value(u"General/firstRunDone"_s, false).toBool()) {

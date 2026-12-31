@@ -303,6 +303,22 @@ function render() {
             ? element("p", { class: "muted small" }, "The browser the tiles open in can't be installed here.") : null,
         element("p", { class: "muted small" }, `To add another service, put a file for it in ${computer.streamingFolder}, as BigScreen-Clean's README describes, and reload this page.`));
 
+    const themes = computer.themes ?? [];
+    const themeNow = computer.themeNow ?? "";
+    const parts = { colors: "colours", wallpaper: "wallpaper", sounds: "navigation sounds", icons: "icons" };
+    const chosen = themes.find(theme => theme.id === choices.themeChoice);
+    fill($("#look"),
+        themes.length > 0 ? selectRow({
+            title: "Theme",
+            options: [[themeNow, themeNow ? `Keep ${themes.find(theme => theme.id === themeNow)?.title ?? themeNow} (in use)` : "Keep the look as it is"],
+                      ...themes.filter(theme => theme.id !== themeNow).map(theme => [theme.id, theme.title])],
+            value: choices.themeChoice ?? themeNow,
+            onChange: value => set("themeChoice", value),
+        }) : null,
+        chosen && chosen.id !== themeNow ? element("p", { class: "muted small" },
+            [chosen.description, `Changes the ${chosen.parts.map(part => parts[part] ?? part).join(", ")}.`].filter(Boolean).join(" ")) : null,
+        element("p", { class: "muted small" }, `The wallpaper changes at once while Plasma Bigscreen runs, otherwise the next time it starts; the sounds from the next sign-in. To add a theme, put its folder in ${computer.themesFolder}, as BigScreen-Clean's README describes, and reload this page.`));
+
     renderApps();
     renderSummary(status.summary, status.systemActions);
 }

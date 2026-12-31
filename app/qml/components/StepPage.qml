@@ -16,7 +16,7 @@ BigscreenUI.ScrollablePage {
     readonly property T.ApplicationWindow window: T.ApplicationWindow.window
 
     property int step: 0
-    property int steps: 6
+    property int steps: 7
     property string heading
     property string explanation
     property alias nextText: nextButton.text

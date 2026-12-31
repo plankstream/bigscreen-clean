@@ -112,6 +112,23 @@ public:
     // Puts the wallet kept in that folder back; the one made above moves into the folder
     Q_INVOKABLE bool restoreWallet(const QString &backup);
 
+    // Themes: one folder each in the "bigscreen-clean/themes" data folders (one person's own replace
+    // everyone's of the same name), with a theme.yaml and the parts it changes: colours, wallpaper,
+    // navigation sounds, icons. As { id, title, description, preview, swatches, parts }, by title
+    Q_INVOKABLE QVariantList themes();
+    // The folder where one person adds themes
+    Q_INVOKABLE QString themesFolder() const;
+    // The look now, as a theme changes it, for Undo: { colorScheme, icons, wallpaper { plugin, config } }
+    Q_INVOKABLE QVariantMap currentLook();
+    // Applies a theme's parts. { ok, wallpaperLater (Bigscreen isn't running: it changes at its next start),
+    // schemes and wallpapers (files copied for it), soundsKept (the user's own sounds were put aside) }
+    Q_INVOKABLE QVariantMap applyTheme(const QString &id);
+    // Puts the look back as currentLook() gave it, and takes away what applyTheme() copied
+    Q_INVOKABLE void restoreLook(const QVariantMap &before, const QVariantMap &applied);
+    // A wallpaper chosen while Bigscreen wasn't running, applied once its home screen is there; waits for it
+    // up to the given seconds. False if there's none or it didn't come
+    static bool applyLaterWallpaper(int waitSeconds);
+
 Q_SIGNALS:
     void runningChanged();
 
@@ -126,6 +143,8 @@ private:
     QString tilePicture(const QVariantMap &service) const;
     QVariantList m_streaming;
     bool m_streamingRead = false;
+    QVariantList m_themes;
+    bool m_themesRead = false;
 
     QString resolve(const QString &path) const;
     void finish(int exitCode, const QString &output, QJSValue callback);

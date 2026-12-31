@@ -17,7 +17,7 @@ StepPage {
     heading: i18n("Apps for the TV")
     explanation: i18n("Apps made for the remote. Switched on installs it when you apply, which can take several minutes. Apps already installed show as installed.")
 
-    onNext: root.window.nextStep(root.window.reviewPageComponent)
+    onNext: root.window.nextStep(root.window.themePageComponent)
 
     T.StackView.onActivated: {
         for (let i = 0; i < installRepeater.count; i++) {
