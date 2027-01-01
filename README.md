@@ -37,10 +37,10 @@ Packages are built on the [openSUSE Build Service](https://build.opensuse.org/pr
 
 ```
 sudo zypper ar -f https://download.opensuse.org/repositories/home:nhaas1234:PlankStream/openSUSE_Tumbleweed/ plank-stream
-sudo zypper in bigscreen-clean
+sudo zypper in plasma6-bigscreen bigscreen-clean
 ```
 
-On Slowroll, use `openSUSE_Slowroll` in the address instead. zypper asks once to trust the repository's signing key. Sign in to Plasma Bigscreen afterwards and it opens by itself.
+On Slowroll, use `openSUSE_Slowroll` in the address instead. `plasma6-bigscreen` is the Plasma Bigscreen session itself; it is listed because BigScreen-Clean doesn't install it. zypper asks once to trust the repository's signing key. Sign in to Plasma Bigscreen afterwards and it opens by itself.
 
 ### On Kalpa
 
